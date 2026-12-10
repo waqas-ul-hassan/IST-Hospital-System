@@ -5,8 +5,8 @@
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
-    app.setApplicationName("Al-Noor Hospital System");
-    app.setOrganizationName("Al-Noor");
+    app.setApplicationName("IST Hospital System");
+    app.setOrganizationName("IST");
 
     MainWindow window;
 

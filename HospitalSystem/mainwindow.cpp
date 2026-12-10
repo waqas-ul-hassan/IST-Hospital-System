@@ -11,7 +11,7 @@
 #include <QApplication>
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
-    setWindowTitle("Al-Noor Hospital System");
+    setWindowTitle("IST Hospital System");
     setMinimumSize(1280, 800);
 
     hospitalDoctors = Staff::load_doctors("doctors.txt", doctorCount);
@@ -26,7 +26,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         };
         add("Dr. Samy Abdullah",  "ENT",         1001);
         add("Dr. Nagwa Alaa",     "ENT",         1002);
-        add("Dr. Nour Hesham",    "ENT",         1003);
+        add("Dr. Waqas ul hassan", "ENT",         1003);
         add("Dr. Nelly Maged",    "Dermatology", 1004);
         add("Dr. Natallie Mina",  "Dermatology", 1005);
         add("Dr. Louay Salah",    "Dermatology", 1006);
@@ -117,7 +117,7 @@ void MainWindow::buildSidebar() {
     layout->setContentsMargins(0,0,0,0);
     layout->setSpacing(0);
 
-    auto* logo = new QLabel("Al-Noor\nHospital System");
+    auto* logo = new QLabel("IST\nHospital System");
     logo->setObjectName("sidebarLogo");
     logo->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     logo->setContentsMargins(20,24,20,24);

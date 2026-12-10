@@ -60,7 +60,7 @@ DashboardPage::DashboardPage(Appointments::AppointmentQueue* queue,
 
     kpiRow->addWidget(buildCard("👥", totalPatientsVal, "Total Patients",      "#00B4D8"));
     kpiRow->addWidget(buildCard("📅", apptBookedVal,    "Today's Appointments","#10b981"));
-    kpiRow->addWidget(buildCard("💲", revenueVal,       "Revenue (EGP)",       "#f59e0b"));
+    kpiRow->addWidget(buildCard("💲", revenueVal,       "Revenue (PKR)",       "#f59e0b"));
     kpiRow->addWidget(buildCard("🩺", doctorsVal,       "Doctors On Duty",     "#8b5cf6"));
     mainLayout->addLayout(kpiRow);
 

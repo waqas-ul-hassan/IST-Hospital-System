@@ -36,7 +36,7 @@ FinancialPage::FinancialPage(QWidget* parent) : QWidget(parent) {
         auto* lLbl = new QLabel(lbl);
         lLbl->setStyleSheet("color: #9ca3af; font-size:13px;");
         cl->addWidget(lLbl);
-        valLbl = new QLabel("0 EGP");
+        valLbl = new QLabel("0 PKR");
         valLbl->setStyleSheet(QString("font-size:26px; font-weight:bold; color:%1;").arg(iconColor));
         cl->addWidget(valLbl);
         return card;
@@ -77,9 +77,9 @@ FinancialPage::FinancialPage(QWidget* parent) : QWidget(parent) {
     clinicCombo = new QComboBox();
     clinicCombo->setFixedHeight(40);
     clinicCombo->addItem("Select clinic");
-    clinicCombo->addItem("ENT          — 500 EGP");
-    clinicCombo->addItem("Dermatology  — 600 EGP");
-    clinicCombo->addItem("Cardiology   — 1,000 EGP");
+    clinicCombo->addItem("ENT          — 500 PKR");
+    clinicCombo->addItem("Dermatology  — 600 PKR");
+    clinicCombo->addItem("Cardiology   — 1,000 PKR");
     leftCol->addWidget(clinicCombo);
     connect(clinicCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &FinancialPage::onClinicChanged);
@@ -178,7 +178,7 @@ FinancialPage::FinancialPage(QWidget* parent) : QWidget(parent) {
 
     billsTable = new QTableWidget();
     billsTable->setColumnCount(5);
-    billsTable->setHorizontalHeaderLabels({"BILL ID","PATIENT ID","SERVICE","AMOUNT (EGP)","DATE"});
+    billsTable->setHorizontalHeaderLabels({"BILL ID","PATIENT ID","SERVICE","AMOUNT (PKR)","DATE"});
     billsTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     billsTable->verticalHeader()->setVisible(false);
     billsTable->setEditTriggers(QTableWidget::NoEditTriggers);
@@ -214,12 +214,12 @@ void FinancialPage::onInsuranceChanged(int index) {
     double insCovers  = currentBasePrice * currentInsurancePct;
     double patientPay = currentBasePrice - insCovers;
 
-    basePriceLabel->setText(QString::number(currentBasePrice, 'f', 0) + " EGP");
-    insuranceLabel->setText(QString("-%1 EGP  (%2%)")
+    basePriceLabel->setText(QString::number(currentBasePrice, 'f', 0) + " PKR");
+    insuranceLabel->setText(QString("-%1 PKR  (%2%)")
         .arg(insCovers, 0, 'f', 0)
         .arg((int)(currentInsurancePct * 100)));
     insuranceLabel->setStyleSheet("color: #16a34a;");
-    patientPaysLabel->setText(QString::number(patientPay, 'f', 0) + " EGP");
+    patientPaysLabel->setText(QString::number(patientPay, 'f', 0) + " PKR");
 }
 
 void FinancialPage::processPayment() {
@@ -260,7 +260,7 @@ void FinancialPage::processPayment() {
     billingManager.saveBill(bill);
 
     QMessageBox::information(this,"Success",
-        QString("Payment of %1 EGP processed successfully!").arg(patientPay,0,'f',0));
+        QString("Payment of %1 PKR processed successfully!").arg(patientPay,0,'f',0));
 
     patientIdEdit->clear(); cardHolderEdit->clear();
     cardNumberEdit->clear(); expiryEdit->clear(); cvvEdit->clear();
@@ -290,7 +290,7 @@ void FinancialPage::refreshBillsTable() {
         totalInsurance += b.insuranceCoverage;
     }
 
-    totalPatientLbl->setText(QString::number(totalPatient,'f',0) + " EGP");
-    totalInsuranceLbl->setText(QString::number(totalInsurance,'f',0) + " EGP");
-    netRevenueLbl->setText(QString::number(totalPatient + totalInsurance,'f',0) + " EGP");
+    totalPatientLbl->setText(QString::number(totalPatient,'f',0) + " PKR");
+    totalInsuranceLbl->setText(QString::number(totalInsurance,'f',0) + " PKR");
+    netRevenueLbl->setText(QString::number(totalPatient + totalInsurance,'f',0) + " PKR");
 }
