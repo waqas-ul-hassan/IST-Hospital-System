@@ -1,3 +1,13 @@
+---
+title: IST Hospital System
+emoji: 🏥
+colorFrom: blue
+colorTo: cyan
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # IST Hospital Management System 🏥
 
 A desktop hospital management application built with **C++ and Qt**, developed as a university project at the IST. The system covestration, appointment scheduling, medical records, financial billing, and doctor/clinic management — all through a clean, modern GUI.
@@ -172,4 +182,4 @@ The UI was prototyped in Figma before implementation:
 
 ---
 
-*Data Structures course project — Egyptian Chinese University, Faculty of Software Engineering.*
+*Data Structures course project — Insitiute of Space and Techolongy , Faculty of Software Engineering.*

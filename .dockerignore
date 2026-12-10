@@ -1,0 +1,13 @@
+.git
+*.zip
+DOC/
+screenshots/
+build/
+build-*/
+*.o
+*.user
+*.moc
+moc_*
+qrc_*
+Makefile*
+.qmake.stash
