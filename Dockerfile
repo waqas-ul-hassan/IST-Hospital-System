@@ -28,7 +28,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && printf '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0; url=vnc.html?autoconnect=true&resize=scale"></head><body>Loading IST Hospital System...</body></html>\n' > /usr/share/novnc/index.html
 
-RUN useradd -m -u 1000 user
+RUN if id -u 1000 >/dev/null 2>&1; then \
+        EXISTING_USER="$(id -nu 1000)"; \
+        if [ "$EXISTING_USER" != "user" ]; then \
+            usermod -l user -d /home/user -m "$EXISTING_USER"; \
+            groupmod -n user "$EXISTING_USER" || true; \
+        fi; \
+    else \
+        useradd -m -u 1000 user; \
+    fi
 
 WORKDIR /home/user/app
 
@@ -54,6 +62,7 @@ USER user
 ENV HOME=/home/user \
     DISPLAY=:0 \
     QT_QPA_PLATFORM=xcb \
+    QT_X11_NO_MITSHM=1 \
     PORT=7860
 
 EXPOSE 7860
