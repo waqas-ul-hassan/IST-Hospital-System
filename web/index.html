@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IST Hospital System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        IST<br />Hospital System
+      </div>
+      <nav class="sidebar-nav" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+        <button class="nav-btn" data-page="appointments">Appointments</button>
+        <button class="nav-btn" data-page="patients">Patients</button>
+        <button class="nav-btn" data-page="financial">Financial</button>
+        <button class="nav-btn" data-page="schedule">Doctors Schedule</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="resetDemoBtn" class="reset-btn" title="Reset sample data in this browser">Reset Demo Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-stack">
+      <!-- 1. Dashboard -->
+      <section id="page-dashboard" class="page active">
+        <div class="page-inner">
+          <h1 class="page-title">Dashboard</h1>
+
+          <div class="kpi-grid kpi-grid-4">
+            <div class="card kpi-card">
+              <div class="kpi-icon" style="color:#00B4D8;background:#00B4D822;">👥</div>
+              <div class="kpi-value" id="dashTotalPatients">0</div>
+              <div class="kpi-label">Total Patients</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-icon" style="color:#10b981;background:#10b98122;">📅</div>
+              <div class="kpi-value" id="dashTodayAppts">0</div>
+              <div class="kpi-label">Today's Appointments</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-icon" style="color:#f59e0b;background:#f59e0b22;">💲</div>
+              <div class="kpi-value" id="dashRevenue">0</div>
+              <div class="kpi-label">Revenue (PKR)</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-icon" style="color:#8b5cf6;background:#8b5cf622;">🩺</div>
+              <div class="kpi-value" id="dashDoctorsCount">8</div>
+              <div class="kpi-label">Doctors On Duty</div>
+            </div>
+          </div>
+
+          <h2 class="section-title">Quick Actions</h2>
+          <div class="qa-row">
+            <button class="btn primary-btn" id="qaBookBtn">+ Book Appointment</button>
+            <button class="btn secondary-btn" id="qaBillBtn">New Bill</button>
+          </div>
+
+          <div class="card table-card">
+            <h2 class="section-title">Today's Appointments</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>PATIENT NAME</th>
+                    <th>DOCTOR</th>
+                    <th>CLINIC</th>
+                    <th>TIME</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody id="dashApptBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Appointments -->
+      <section id="page-appointments" class="page">
+        <div class="page-inner">
+          <h1 class="page-title">Book Appointment</h1>
+
+          <div class="card form-card">
+            <div class="form-stack">
+              <div class="field">
+                <label for="apptPatientName">Patient Name</label>
+                <input id="apptPatientName" type="text" placeholder="Enter patient full name" />
+              </div>
+
+              <div class="field">
+                <label for="apptDoctor">Doctor</label>
+                <select id="apptDoctor"></select>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field">
+                  <label for="apptDate">Date</label>
+                  <input id="apptDate" type="date" />
+                </div>
+                <div class="field">
+                  <label for="apptTime">Time</label>
+                  <input id="apptTime" type="time" value="09:00" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="apptClinic">Clinic (auto)</label>
+                <input id="apptClinic" type="text" class="readonly-input" placeholder="Auto-filled from selected doctor" readonly />
+              </div>
+
+              <div>
+                <button class="btn secondary-btn" id="checkAvailBtn" type="button">Check Availability</button>
+              </div>
+
+              <div id="availabilityBanner" class="avail-banner hidden"></div>
+
+              <div class="btn-row">
+                <button class="btn primary-btn" id="confirmBookingBtn" type="button">✓ Confirm Booking</button>
+                <button class="btn secondary-btn" id="clearBookingBtn" type="button">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <h2 class="section-title">Selected Doctor — Today's Schedule</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>PATIENT</th>
+                    <th>TIME</th>
+                    <th>CLINIC</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody id="docApptBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <h2 class="section-title">All Appointments</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>PATIENT</th>
+                    <th>DOCTOR</th>
+                    <th>CLINIC</th>
+                    <th>DATE</th>
+                    <th>TIME</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody id="allApptBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Patients -->
+      <section id="page-patients" class="page patients-split-page">
+        <div class="patients-left">
+          <div class="patients-left-top">
+            <h1 class="page-title">Patient Medical Records</h1>
+            <input id="patientSearch" type="text" placeholder="Search patients..." />
+            <button id="addPatientBtn" class="btn primary-btn full-width" type="button">+ Add New Patient</button>
+          </div>
+          <div id="patientList" class="patient-list"></div>
+        </div>
+        <div id="patientDetailPanel" class="patients-right">
+          <div class="empty-placeholder">← Select a patient from the list</div>
+        </div>
+      </section>
+
+      <!-- 4. Financial -->
+      <section id="page-financial" class="page">
+        <div class="page-inner">
+          <h1 class="page-title">Financial &amp; Billing</h1>
+
+          <div class="kpi-grid kpi-grid-3">
+            <div class="card kpi-card">
+              <div class="kpi-sub-label">Total Patient Paid</div>
+              <div class="kpi-money" style="color:#0D1B2A;" id="finTotalPatient">0 PKR</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-sub-label">Total Insurance Coverage</div>
+              <div class="kpi-money" style="color:#10b981;" id="finTotalInsurance">0 PKR</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-sub-label">Net Hospital Revenue</div>
+              <div class="kpi-money" style="color:#00B4D8;" id="finNetRevenue">0 PKR</div>
+            </div>
+          </div>
+
+          <div class="card form-card">
+            <h2 class="section-title">New Bill</h2>
+            <div class="bill-grid">
+              <div class="form-stack">
+                <div class="field">
+                  <label for="finPatientId">Patient ID</label>
+                  <input id="finPatientId" type="text" placeholder="Enter patient ID (e.g. 101)" />
+                </div>
+
+                <div class="field">
+                  <label for="finClinic">Clinic</label>
+                  <select id="finClinic">
+                    <option value="">Select clinic</option>
+                    <option value="ENT">ENT          — 500 PKR</option>
+                    <option value="Dermatology">Dermatology  — 600 PKR</option>
+                    <option value="Cardiology">Cardiology   — 1,000 PKR</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="finInsurance">Insurance Provider</label>
+                  <select id="finInsurance">
+                    <option value="None">No insurance (0%)</option>
+                    <option value="AXA">AXA     — 80%</option>
+                    <option value="Metlife">Metlife — 70%</option>
+                    <option value="Allianz">Allianz — 90%</option>
+                  </select>
+                </div>
+
+                <div class="breakdown-card">
+                  <div class="breakdown-row">
+                    <span>Base Price:</span>
+                    <span id="finBasePrice">—</span>
+                  </div>
+                  <div class="breakdown-row">
+                    <span>Insurance Covers:</span>
+                    <span id="finInsuranceCovers" style="color:#16a34a;">—</span>
+                  </div>
+                  <div class="breakdown-row breakdown-bold">
+                    <span>Patient Pays:</span>
+                    <span id="finPatientPays">—</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-stack">
+                <div class="sub-heading">Payment Details</div>
+
+                <div class="field">
+                  <label for="finCardHolder">Card Holder Name</label>
+                  <input id="finCardHolder" type="text" placeholder="Enter name" />
+                </div>
+
+                <div class="field">
+                  <label for="finCardNumber">Card Number</label>
+                  <input id="finCardNumber" type="text" placeholder="****************" autocomplete="off" />
+                </div>
+
+                <div class="field-row-2">
+                  <div class="field">
+                    <label for="finExpiry">Expiry</label>
+                    <input id="finExpiry" type="text" placeholder="MM/YY" autocomplete="off" />
+                  </div>
+                  <div class="field">
+                    <label for="finCvv">CVV</label>
+                    <input id="finCvv" type="password" placeholder="***" autocomplete="off" />
+                  </div>
+                </div>
+
+                <div class="spacer"></div>
+                <button id="processPaymentBtn" class="btn primary-btn pay-btn" type="button">Process Payment</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <h2 class="section-title">Recent Billing Records</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>BILL ID</th>
+                    <th>PATIENT ID</th>
+                    <th>SERVICE</th>
+                    <th>AMOUNT (PKR)</th>
+                    <th>DATE</th>
+                  </tr>
+                </thead>
+                <tbody id="billsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Doctors Schedule -->
+      <section id="page-schedule" class="page">
+        <div class="page-inner">
+          <h1 class="page-title">Doctors Schedule</h1>
+
+          <div class="card manage-bar">
+            <h2 class="section-title">Manage Schedule</h2>
+            <div class="btn-row">
+              <button id="addDocSchedBtn" class="btn primary-btn" type="button">+ Add Doctor</button>
+              <button id="removeDocSchedBtn" class="btn danger-btn" type="button">Remove Doctor</button>
+            </div>
+          </div>
+
+          <div class="schedule-layout">
+            <div class="card calendar-card">
+              <div id="scheduleGrid" class="calendar-grid"></div>
+            </div>
+
+            <div class="card avail-doctors-card">
+              <div class="avail-title">Available Doctors</div>
+              <div id="availDoctorsList" class="avail-doctors-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Overlay -->
+  <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="modalTitle" class="modal-title"></h3>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast / Message Modal -->
+  <div id="alertOverlay" class="modal-overlay hidden" role="alertdialog" aria-modal="true">
+    <div class="modal-box modal-box-sm">
+      <h3 id="alertTitle" class="modal-title"></h3>
+      <p id="alertMessage" class="alert-message"></p>
+      <div class="modal-actions">
+        <button id="alertOkBtn" class="btn primary-btn" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
