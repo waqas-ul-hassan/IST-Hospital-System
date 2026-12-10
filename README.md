@@ -1,6 +1,6 @@
-# Al-Noor Hospital Management System 🏥
+# IST Hospital Management System 🏥
 
-A desktop hospital management application built with **C++ and Qt**, developed as a university project at the **Egyptian Chinese University (ECU)**. The system covers patient registration, appointment scheduling, medical records, financial billing, and doctor/clinic management — all through a clean, modern GUI.
+A desktop hospital management application built with **C++ and Qt**, developed as a university project at the IST. The system covestration, appointment scheduling, medical records, financial billing, and doctor/clinic management — all through a clean, modern GUI.
 
 ---
 
@@ -14,7 +14,7 @@ When you open the app, you land on a dashboard that gives you the key numbers at
 
 **Patients** — Complete patient records with full medical history timelines. Add new patients, attach medical records per visit, search by name or ID, and edit details when needed.
 
-**Financial** — Billing screen with fixed clinic pricing (ENT: 500 EGP, Dermatology: 600 EGP, Cardiology: 1,000 EGP). Automatically applies insurance discounts (AXA 80%, MetLife 70%, Allianz 90%) and processes card payments. Keeps a persistent log of every bill with totals for patient payments, insurance coverage, and net hospital revenue.
+**Financial** — Billing screen with fixed clinic pricing (ENT: 500 PKR, Dermatology: 600 PKR, Cardiology: 1,000 PKR). Automatically applies insurance discounts (AXA 80%, MetLife 70%, Allianz 90%) and processes card payments. Keeps a persistent log of every bill with totals for patient payments, insurance coverage, and net hospital revenue.
 
 **Doctors Schedule** — Weekly calendar view of doctor assignments per clinic. Doctors can be added or removed from the schedule directly from this screen.
 
