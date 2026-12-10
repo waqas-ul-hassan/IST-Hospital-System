@@ -1,3 +1,4 @@
+// IST Hospital System — Appointment booking & queue UI
 #pragma once
 #include <QWidget>
 #include <QLineEdit>

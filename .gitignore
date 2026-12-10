@@ -43,3 +43,8 @@ desktop.ini
 
 # macOS (just in case)
 .DS_Store
+
+# Local archives & runtime outputs
+*.zip
+financial_records.txt
+transaction_logs.txt

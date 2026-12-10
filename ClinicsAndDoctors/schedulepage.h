@@ -1,3 +1,4 @@
+// IST Hospital System — Weekly doctors schedule & shift management UI
 #pragma once
 #include <QWidget>
 #include <QMap>
