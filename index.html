@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IST Hospital System — C++17 / Qt 6 Project Showcase</title>
+  <meta name="description" content="Presentation showcase for IST Hospital System, a C++17 and Qt 6 Widgets desktop hospital management application." />
+  <style>
+    :root {
+      --navy: #0d1b2a;
+      --navy-2: #1b263b;
+      --cyan: #00b4d8;
+      --cyan-dark: #008ca8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --violet: #8b5cf6;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --radius: 14px;
+      --shadow: 0 10px 28px rgba(13, 27, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a {
+      color: var(--cyan-dark);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .container {
+      width: min(1140px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(13, 27, 42, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(0, 180, 216, 0.22);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #16304c 60%, #0e4c64 100%);
+      color: #fff;
+      padding: 68px 0 60px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(0, 180, 216, 0.16);
+      border: 1px solid rgba(0, 180, 216, 0.4);
+      color: #a5f3fc;
+    }
+
+    .badge-neutral {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #e2e8f0;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+    }
+
+    .hero p.lead {
+      max-width: 720px;
+      color: #dbeafe;
+      font-size: 1.08rem;
+      margin-bottom: 16px;
+    }
+
+    .hero-note {
+      max-width: 760px;
+      background: rgba(255, 255, 255, 0.08);
+      border-left: 3px solid var(--cyan);
+      padding: 12px 16px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      margin-bottom: 28px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: var(--navy);
+      box-shadow: 0 6px 18px rgba(0, 180, 216, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: #26c6e6;
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #fff;
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: -32px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .stat-value.cyan { color: var(--cyan-dark); }
+    .stat-value.emerald { color: #059669; }
+    .stat-value.violet { color: #7c3aed; }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    /* Sections */
+    section {
+      padding: 58px 0 0;
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      font-size: 1.65rem;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      max-width: 720px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(13, 27, 42, 0.04);
+    }
+
+    /* Module Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--cyan);
+      color: var(--navy);
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .module-panel {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .module-panel h3 {
+      font-size: 1.35rem;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .module-panel p {
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .feature-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: 0.95rem;
+    }
+
+    .feature-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--emerald);
+      font-weight: 800;
+    }
+
+    .file-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .file-chip {
+      font-size: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .file-chip:hover {
+      background: #dbeafe;
+      text-decoration: none;
+    }
+
+    .preview-frame {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      cursor: zoom-in;
+      box-shadow: 0 8px 22px rgba(13, 27, 42, 0.1);
+    }
+
+    .preview-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .preview-caption {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Screenshots Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .gallery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .gallery-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .gallery-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gallery-meta {
+      padding: 12px 14px;
+    }
+
+    .gallery-meta strong {
+      display: block;
+      color: var(--navy);
+      font-size: 0.95rem;
+    }
+
+    .gallery-meta span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Two-column layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #f8fafc;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Code blocks */
+    .code-wrap {
+      position: relative;
+      margin-top: 12px;
+    }
+
+    pre {
+      background: var(--navy);
+      color: #e2e8f0;
+      padding: 18px 20px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 0.87rem;
+      line-height: 1.55;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(0, 180, 216, 0.3);
+      border-color: var(--cyan);
+    }
+
+    .tree {
+      background: #f8fafc;
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+
+    .note-banner {
+      margin-top: 14px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      background: #ecfeff;
+      border: 1px solid #a5f3fc;
+      color: #155e75;
+      font-size: 0.88rem;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 64px;
+      background: var(--navy);
+      color: #cbd5e1;
+      padding: 36px 0;
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: #7dd3fc;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .footer-inner h3 {
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(7, 13, 24, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox.hidden {
+      display: none;
+    }
+
+    .lightbox img {
+      max-width: min(1100px, 94vw);
+      max-height: 80vh;
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      background: #fff;
+    }
+
+    .lightbox-bar {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+    }
+
+    .lb-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .lb-btn:hover {
+      background: rgba(0, 180, 216, 0.35);
+      border-color: var(--cyan);
+    }
+
+    @media (max-width: 900px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .module-panel,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .gallery-grid,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .topbar-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>IST Hospital System</span>
+      </div>
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#modules">Modules</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#billing">Billing &amp; Data</a>
+        <a href="#structure">Structure</a>
+        <a href="#run">Build &amp; Run</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="badge-row">
+        <span class="badge">C++17</span>
+        <span class="badge">Qt 6 Widgets</span>
+        <span class="badge badge-neutral">qmake6 Build</span>
+        <span class="badge badge-neutral">PKR Billing</span>
+      </div>
+      <h1>IST Hospital System</h1>
+      <p class="lead">
+        A hospital management desktop application built in <strong>C++17 and Qt 6 (Widgets)</strong>
+        covering dashboard analytics, appointment scheduling, patient medical records, PKR billing
+        with insurance calculations, and weekly doctor shifts.
+      </p>
+      <div class="hero-note">
+        <strong>Presentation Showcase:</strong> This page is hosted on the separate <code>gh-pages</code>
+        branch solely for quick browser preview. The <code>main</code> branch contains only the pure
+        <strong>C++17 / Qt 6</strong> desktop source code, documentation, screenshots, and sample data files.
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/waqas-ul-hassan/IST-Hospital-System" target="_blank" rel="noopener">
+          View C++ Source on GitHub
+        </a>
+        <a class="btn btn-outline" href="DOC/HMS%20Documentation.pdf" target="_blank" rel="noopener">
+          Open Documentation (PDF)
+        </a>
+        <a class="btn btn-outline" href="#run">
+          Build &amp; Run in Terminal
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-value cyan">5</div>
+        <div class="stat-label">Core Qt 6 Modules</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">C++17</div>
+        <div class="stat-label">Core Language &amp; Logic</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value emerald">PKR</div>
+        <div class="stat-label">Consultation &amp; Billing Currency</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value violet">3</div>
+        <div class="stat-label">Structured Text Data Files</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Modules -->
+  <section id="modules">
+    <div class="container">
+      <div class="section-head">
+        <h2>Project Modules</h2>
+        <p>Click any module below to inspect its workflow, UI preview, and exact C++ source files on <code>main</code>.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Application modules">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-module="dashboard">Dashboard</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-module="appointments">Appointments</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-module="patients">Patients</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-module="financial">Financial &amp; Billing</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-module="schedule">Doctors Schedule</button>
+      </div>
+
+      <div class="card">
+        <div class="module-panel" id="modulePanel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screenshots -->
+  <section id="screenshots">
+    <div class="container">
+      <div class="section-head">
+        <h2>UI Screenshots</h2>
+        <p>
+          Click any screenshot to open a full-size presentation view (use arrow keys to switch, <code>Esc</code> to close).
+          These screenshots capture the original April–May 2026 desktop layout prior to the December 2026
+          <strong>IST Hospital System</strong> and <strong>PKR</strong> updates.
+        </p>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- Billing & Data Files -->
+  <section id="billing">
+    <div class="container">
+      <div class="section-head">
+        <h2>Billing Rates &amp; Data File Formats</h2>
+        <p>Structured plain-text persistence loaded from the repository root when running the desktop binary.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:var(--navy);margin-bottom:12px;">Consultation Pricing &amp; Insurance</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Clinic</th>
+                <th>Consultation Fee</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>ENT</td><td><strong>500 PKR</strong></td></tr>
+              <tr><td>Dermatology</td><td><strong>600 PKR</strong></td></tr>
+              <tr><td>Cardiology</td><td><strong>1,000 PKR</strong></td></tr>
+            </tbody>
+          </table>
+          <table style="margin-top:16px;">
+            <thead>
+              <tr>
+                <th>Insurance Provider</th>
+                <th>Coverage Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>AXA</td><td><strong>80%</strong></td></tr>
+              <tr><td>Metlife</td><td><strong>70%</strong></td></tr>
+              <tr><td>Allianz</td><td><strong>90%</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3 style="color:var(--navy);margin-bottom:8px;">Sample Data Files</h3>
+          <p style="color:var(--muted);font-size:0.9rem;">
+            <code>doctors.txt</code> (<code>ID,Name,Specialization</code>)
+          </p>
+          <pre style="margin:6px 0 12px;padding:12px 14px;font-size:0.8rem;">1001,Dr. Samy Abdullah,ENT
+1003,Dr. Waqas ul hassan,ENT
+1007,Dr. Sherif Mahmoud,Cardiology</pre>
+
+          <p style="color:var(--muted);font-size:0.9rem;">
+            <code>patient.txt</code> (<code>ID,Name,Age,InsuranceProvider</code>)
+          </p>
+          <pre style="margin:6px 0 12px;padding:12px 14px;font-size:0.8rem;">P-101,Basma,20,AXA
+P-102,Adam,19,AXA
+P-103,Mai,19,Allianz
+P-104,Zeyad waleed,21,Allianz
+P-105,Sara Khan,24,Metlife</pre>
+
+          <p style="color:var(--muted);font-size:0.9rem;">
+            <code>mr.txt</code> (<code>RecordID,PatientID,Date,Clinic,Diagnosis,DoctorID</code>)
+          </p>
+          <pre style="margin:6px 0 0;padding:12px 14px;font-size:0.8rem;">MR-001,P-101,2026-04-09,ENT,Ear Infection,1003</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Folder Structure -->
+  <section id="structure">
+    <div class="container">
+      <div class="section-head">
+        <h2>Repository Structure (<code>main</code> Branch)</h2>
+        <p>Modular C++17 / Qt 6 layout with clean separation across the five hospital management areas.</p>
+      </div>
+      <div class="card">
+        <pre class="tree">IST-Hospital-System/
+├── HospitalSystem/          # Entry point, window shell &amp; unified backend (Qt 6)
+│   ├── AlNoorHospital.pro   # qmake project file (TARGET = AlNoorHospital)
+│   ├── backend.h            # Unified header used by all compiled Qt pages
+│   ├── main.cpp             # Sets QApplication metadata ("IST Hospital System")
+│   ├── mainwindow.h / .cpp  # Sidebar navigation, styling &amp; page switching
+│   └── resources.qrc
+├── AppointmentSystem/       # Booking UI, conflict checks &amp; Queue_backend.h
+├── ClinicsAndDoctors/       # Weekly shift calendar &amp; Doctors&amp;Clinicsbackend.h
+├── FinancialSystem/         # PKR billing, insurance &amp; Financebackend.h
+├── PatientRecords/          # Dashboard, patient directory &amp; Patientbackend.h
+├── DOC/                     # HMS Documentation.pdf
+├── screenshots/             # Original desktop UI screenshots
+├── doctors.txt              # Initial doctor list
+├── patient.txt              # Initial patient list
+├── mr.txt                   # Medical records data file
+├── LICENSE                  # MIT License
+└── README.md</pre>
+        <div class="note-banner">
+          <strong>Notes &amp; Limitations:</strong> Operates as a single-user desktop session with direct access to all five views.
+          Appointment conflict checks prevent double-booking the same doctor at the same time slot. Card numbers and CVV inputs
+          are cleared immediately after payment processing and are never written to disk.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Build & Run -->
+  <section id="run">
+    <div class="container">
+      <div class="section-head">
+        <h2>Build &amp; Run (C++17 / Qt 6)</h2>
+        <p>
+          <strong>Requirements:</strong> Qt 6 (<code>qt6-base-dev</code> / Qt Widgets), <code>qmake6</code> (or Qt Creator),
+          and a C++17 compiler (<code>g++</code> / MSVC).
+        </p>
+      </div>
+      <div class="card">
+        <p style="font-size:0.94rem;color:var(--muted);">
+          Run these commands from a terminal to clone, compile into a clean ignored <code>build/</code> directory,
+          and launch the desktop application:
+        </p>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button" id="copyBuildBtn">Copy</button>
+          <pre id="buildCmds">git clone https://github.com/waqas-ul-hassan/IST-Hospital-System.git
+cd IST-Hospital-System
+mkdir -p build
+cp HospitalSystem/* \
+   PatientRecords/dashboardpage.* PatientRecords/patientspage.* \
+   AppointmentSystem/appointmentspage.* \
+   FinancialSystem/financialpage.* \
+   ClinicsAndDoctors/schedulepage.* build/
+(cd build &amp;&amp; qmake6 AlNoorHospital.pro &amp;&amp; make -j"$(nproc)")
+./build/AlNoorHospital</pre>
+        </div>
+        <p style="margin-top:12px;font-size:0.88rem;color:var(--muted);">
+          Running <code>./build/AlNoorHospital</code> from the repository root ensures it loads
+          <code>doctors.txt</code>, <code>patient.txt</code>, and <code>mr.txt</code> directly.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <h3>Credits &amp; Attribution</h3>
+        <p style="max-width:640px;">
+          Original C++17 / Qt 6 project (MIT License, April–May 2026) developed at the Egyptian Chinese University (ECU),
+          Faculty of Software Engineering by Zeyad Waleed Amin, Mai Ahmed Khalaf, Adam Tamer Ghobashy, Basma Mohamed Ibrahim,
+          Hazem Mohamed Hmady, Judy Ehab Abdelmagied, and Maha Mohamed Nasr.
+        </p>
+        <p style="margin-top:8px;max-width:640px;">
+          Adapted for <strong>IST Hospital System</strong> (Institute of Space Technology, Faculty of Software Engineering,
+          December 2026) with <code>PKR</code> billing and updated staff data.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/waqas-ul-hassan/IST-Hospital-System" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="DOC/HMS%20Documentation.pdf" target="_blank" rel="noopener">PDF Docs</a>
+        <a href="https://github.com/waqas-ul-hassan/IST-Hospital-System/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <img id="lbImg" src="" alt="" />
+    <div class="lightbox-bar">
+      <button class="lb-btn" type="button" id="lbPrev">← Prev</button>
+      <span id="lbCaption"></span>
+      <button class="lb-btn" type="button" id="lbNext">Next →</button>
+      <button class="lb-btn" type="button" id="lbClose">Close (Esc)</button>
+    </div>
+  </div>
+
+  <script>
+    const REPO_BLOB = "https://github.com/waqas-ul-hassan/IST-Hospital-System/blob/main/";
+
+    const MODULES = [
+      {
+        key: "dashboard",
+        title: "Dashboard",
+        desc: "Central overview screen displaying live hospital metrics, quick navigation actions, and today's scheduled appointments.",
+        img: "screenshots/Dashboard.png",
+        alt: "Dashboard screenshot",
+        features: [
+          "Live KPI cards: Total Patients, Today's Appointments, Revenue (PKR), and Doctors On Duty",
+          "Quick-action buttons (+ Book Appointment, New Bill) for fast navigation",
+          "Today's Appointments table with color-coded status badges"
+        ],
+        files: [
+          { label: "PatientRecords/dashboardpage.h", path: "PatientRecords/dashboardpage.h" },
+          { label: "PatientRecords/dashboardpage.cpp", path: "PatientRecords/dashboardpage.cpp" },
+          { label: "HospitalSystem/mainwindow.cpp", path: "HospitalSystem/mainwindow.cpp" }
+        ]
+      },
+      {
+        key: "appointments",
+        title: "Appointments",
+        desc: "Streamlined appointment booking form with automatic clinic lookup and doctor time-slot conflict detection.",
+        img: "screenshots/appointments.png",
+        alt: "Appointments screenshot",
+        features: [
+          "Book appointments by patient name, doctor, date, and time",
+          "Auto-populates the clinic from the selected doctor's specialization",
+          "Checks doctor time-slot conflicts before confirming booking",
+          "Displays the selected doctor's daily schedule alongside the full appointment list"
+        ],
+        files: [
+          { label: "AppointmentSystem/appointmentspage.h", path: "AppointmentSystem/appointmentspage.h" },
+          { label: "AppointmentSystem/appointmentspage.cpp", path: "AppointmentSystem/appointmentspage.cpp" },
+          { label: "AppointmentSystem/Queue_backend.h", path: "AppointmentSystem/Queue_backend.h" }
+        ]
+      },
+      {
+        key: "patients",
+        title: "Patients & Medical Records",
+        desc: "Searchable patient directory with modal dialogs for adding or editing profiles and a chronological medical history timeline.",
+        img: "screenshots/patients.png",
+        alt: "Patients screenshot",
+        features: [
+          "Instant search across registered patients",
+          "Add and edit patient modal dialogs with optional insurance selection",
+          "Patient summary card paired with a chronological Medical Records Timeline",
+          "Persists records to patient.txt and mr.txt"
+        ],
+        files: [
+          { label: "PatientRecords/patientspage.h", path: "PatientRecords/patientspage.h" },
+          { label: "PatientRecords/patientspage.cpp", path: "PatientRecords/patientspage.cpp" },
+          { label: "PatientRecords/Patientbackend.h", path: "PatientRecords/Patientbackend.h" }
+        ]
+      },
+      {
+        key: "financial",
+        title: "Financial & Billing (PKR)",
+        desc: "Clinic consultation billing calculator with automatic insurance coverage deductions, validation, and revenue tracking.",
+        img: "screenshots/financial.png",
+        alt: "Financial and Billing screenshot",
+        features: [
+          "Fixed PKR pricing: ENT (500), Dermatology (600), Cardiology (1,000)",
+          "Automatic insurance coverage: AXA (80%), Metlife (70%), Allianz (90%)",
+          "Card validation (holder name, 8+ digit card number, 3+ digit CVV) cleared right after payment",
+          "Recent billing table and net hospital revenue KPI cards"
+        ],
+        files: [
+          { label: "FinancialSystem/financialpage.h", path: "FinancialSystem/financialpage.h" },
+          { label: "FinancialSystem/financialpage.cpp", path: "FinancialSystem/financialpage.cpp" },
+          { label: "FinancialSystem/Financebackend.h", path: "FinancialSystem/Financebackend.h" }
+        ]
+      },
+      {
+        key: "schedule",
+        title: "Doctors Schedule",
+        desc: "Seven-day weekly shift calendar spanning Friday through Thursday with controls to assign or remove doctors from daily shifts.",
+        img: "screenshots/schedule.png",
+        alt: "Doctors Schedule screenshot",
+        features: [
+          "7-day weekly shift calendar (Friday–Thursday)",
+          "Available Doctors panel showing doctor IDs and specializations",
+          "Dialogs to add a doctor to selected days or remove a doctor from a shift"
+        ],
+        files: [
+          { label: "ClinicsAndDoctors/schedulepage.h", path: "ClinicsAndDoctors/schedulepage.h" },
+          { label: "ClinicsAndDoctors/schedulepage.cpp", path: "ClinicsAndDoctors/schedulepage.cpp" },
+          { label: "ClinicsAndDoctors/Doctors&Clinicsbackend.h", path: "ClinicsAndDoctors/Doctors%26Clinicsbackend.h" }
+        ]
+      }
+    ];
+
+    const modulePanel = document.getElementById("modulePanel");
+    const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+
+    function renderModule(key) {
+      const m = MODULES.find((item) => item.key === key) || MODULES[0];
+      const idx = MODULES.indexOf(m);
+
+      tabBtns.forEach((btn) => {
+        const active = btn.dataset.module === m.key;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+
+      const featuresHtml = m.features.map((f) => `<li>${f}</li>`).join("");
+      const filesHtml = m.files
+        .map(
+          (f) =>
+            `<a class="file-chip" href="${REPO_BLOB}${f.path}" target="_blank" rel="noopener">${f.label}</a>`
+        )
+        .join("");
+
+      modulePanel.innerHTML = `
+        <div>
+          <h3>${m.title}</h3>
+          <p>${m.desc}</p>
+          <ul class="feature-list">${featuresHtml}</ul>
+          <div style="font-size:0.82rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.04em;">Source Files (main)</div>
+          <div class="file-chips">${filesHtml}</div>
+        </div>
+        <div>
+          <div class="preview-frame" id="activePreviewFrame" role="button" tabindex="0" aria-label="Open ${m.title} screenshot">
+            <img src="${m.img}" alt="${m.alt}" />
+          </div>
+          <div class="preview-caption">Original May 2026 UI screenshot — click to enlarge</div>
+        </div>
+      `;
+
+      const frame = document.getElementById("activePreviewFrame");
+      frame.addEventListener("click", () => openLightbox(idx));
+      frame.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openLightbox(idx);
+        }
+      });
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => renderModule(btn.dataset.module));
+    });
+
+    // Gallery
+    const galleryGrid = document.getElementById("galleryGrid");
+    MODULES.forEach((m, idx) => {
+      const card = document.createElement("div");
+      card.className = "gallery-card";
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.innerHTML = `
+        <img src="${m.img}" alt="${m.alt}" loading="lazy" />
+        <div class="gallery-meta">
+          <strong>${m.title}</strong>
+          <span>Click to preview full size</span>
+        </div>
+      `;
+      card.addEventListener("click", () => openLightbox(idx));
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openLightbox(idx);
+        }
+      });
+      galleryGrid.appendChild(card);
+    });
+
+    // Lightbox
+    const lightbox = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const lbCaption = document.getElementById("lbCaption");
+    let lbIndex = 0;
+
+    function openLightbox(idx) {
+      lbIndex = (idx + MODULES.length) % MODULES.length;
+      const m = MODULES[lbIndex];
+      lbImg.src = m.img;
+      lbImg.alt = m.alt;
+      lbCaption.textContent = `${m.title} (${lbIndex + 1} / ${MODULES.length})`;
+      lightbox.classList.remove("hidden");
+    }
+
+    function closeLightbox() {
+      lightbox.classList.add("hidden");
+    }
+
+    document.getElementById("lbPrev").addEventListener("click", () => openLightbox(lbIndex - 1));
+    document.getElementById("lbNext").addEventListener("click", () => openLightbox(lbIndex + 1));
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (lightbox.classList.contains("hidden")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") openLightbox(lbIndex - 1);
+      if (e.key === "ArrowRight") openLightbox(lbIndex + 1);
+    });
+
+    // Copy build commands
+    const copyBtn = document.getElementById("copyBuildBtn");
+    copyBtn.addEventListener("click", async () => {
+      const text = document.getElementById("buildCmds").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "Copied!";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById("buildCmds"));
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        copyBtn.textContent = "Selected";
+      }
+      setTimeout(() => {
+        copyBtn.textContent = "Copy";
+      }, 1800);
+    });
+
+    renderModule("dashboard");
+  </script>
+</body>
+</html>
