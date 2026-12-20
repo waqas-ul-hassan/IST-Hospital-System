@@ -150,15 +150,6 @@ If these files are absent at startup, the desktop application loads built-in fal
 
 ## Credits & Attribution
 
-- **Original C++ / Qt 6 Project (MIT License, April–May 2026):** Developed as a Data Structures course project at the Egyptian Chinese University (ECU), Faculty of Software Engineering:
-  - Zeyad Waleed Amin ([@Zeyad-101](https://github.com/Zeyad-101))
-  - Mai Ahmed Khalaf ([@MaiKhalaf](https://github.com/MaiKhalaf))
-  - Adam Tamer Ghobashy ([@Adam-Ghobashy](https://github.com/Adam-Ghobashy))
-  - Basma Mohamed Ibrahim ([@basmamohamedd0](https://github.com/basmamohamedd0))
-  - Hazem Mohamed Hmady ([@hazemMo7amed](https://github.com/hazemMo7amed))
-  - Judy Ehab Abdelmagied
-  - Maha Mohamed Nasr ([@mahhanasr](https://github.com/mahhanasr))
-  - Original Figma UI prototype: [View Figma Design](https://www.figma.com/make/OaFT4mH0KySLfhhEsafaQL/Untitled?t=U76pxIBsgvBBZMpF-1&preview-route=%2Fpatients)
 - **IST Adaptation (December 2026):** Adapted for **IST Hospital System** (Institute of Space Technology, Faculty of Software Engineering) with `PKR` billing and updated staff data.
 
 ---
