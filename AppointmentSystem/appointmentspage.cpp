@@ -87,6 +87,13 @@ AppointmentsPage::AppointmentsPage(Staff::Doctor** docs, int cnt,
     availabilityLabel->setVisible(false);
     cardLay->addWidget(availabilityLabel);
 
+    connect(dateEdit, &QDateEdit::dateChanged, this, [this](const QDate&){
+        availabilityLabel->setVisible(false);
+    });
+    connect(timeEdit, &QTimeEdit::timeChanged, this, [this](const QTime&){
+        availabilityLabel->setVisible(false);
+    });
+
     auto* btnRow = new QHBoxLayout();
     btnRow->setSpacing(12);
     auto* confirmBtn = new QPushButton("✓  Confirm Booking");
@@ -155,7 +162,12 @@ AppointmentsPage::AppointmentsPage(Staff::Doctor** docs, int cnt,
 }
 
 void AppointmentsPage::onDoctorSelected(int index) {
-    if (index <= 0 || index > docCount) { clinicEdit->clear(); return; }
+    availabilityLabel->setVisible(false);
+    if (index <= 0 || index > docCount) {
+        clinicEdit->clear();
+        refreshDoctorAppointments();
+        return;
+    }
 
     clinicEdit->setText(QString::fromStdString(doctors[index-1]->spec));
 
@@ -164,12 +176,13 @@ void AppointmentsPage::onDoctorSelected(int index) {
 
 void AppointmentsPage::checkAvailability() {
     int idx = doctorCombo->currentIndex();
-    if (idx <= 0) {
+    if (idx <= 0 || idx > docCount) {
         QMessageBox::warning(this, "Select Doctor", "Please select a doctor first."); return;
     }
 
+    QString date = dateEdit->date().toString("yyyy-MM-dd");
     QString time = timeEdit->time().toString("hh:mm AP");
-    bool busy = queue->isDoctorBusy(doctors[idx-1]->name, time.toStdString());
+    bool busy = queue->isDoctorBusy(doctors[idx-1]->name, date.toStdString(), time.toStdString());
 
     availabilityLabel->setVisible(true);
     if (busy) {
@@ -186,7 +199,7 @@ void AppointmentsPage::confirmBooking() {
         QMessageBox::warning(this,"Missing Info","Please enter a patient name."); return;
     }
     int idx = doctorCombo->currentIndex();
-    if (idx <= 0) {
+    if (idx <= 0 || idx > docCount) {
         QMessageBox::warning(this,"Missing Info","Please select a doctor."); return;
     }
     QString patient = patientNameEdit->text().trimmed();

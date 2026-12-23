@@ -198,7 +198,14 @@ FinancialPage::FinancialPage(QWidget* parent) : QWidget(parent) {
 
 void FinancialPage::onClinicChanged(int index) {
     QStringList clinics = {"", "ENT", "Dermatology", "Cardiology"};
-    if (index <= 0 || index >= clinics.size()) { currentBasePrice = 0; return; }
+    if (index <= 0 || index >= clinics.size()) {
+        currentBasePrice = 0;
+        basePriceLabel->setText("—");
+        insuranceLabel->setText("—");
+        insuranceLabel->setStyleSheet("color: #374151;");
+        patientPaysLabel->setText("—");
+        return;
+    }
 
     currentBasePrice = clinicSystem.getBasePrice(clinics[index].toStdString());
 
@@ -210,6 +217,7 @@ void FinancialPage::onInsuranceChanged(int index) {
     if (index < 0 || index >= providers.size()) return;
 
     currentInsurancePct = insuranceSystem.getCoverage(providers[index].toStdString());
+    if (currentBasePrice <= 0) return;
 
     double insCovers  = currentBasePrice * currentInsurancePct;
     double patientPay = currentBasePrice - insCovers;
@@ -225,22 +233,39 @@ void FinancialPage::onInsuranceChanged(int index) {
 void FinancialPage::processPayment() {
     if (patientIdEdit->text().trimmed().isEmpty()) {
         QMessageBox::warning(this,"Missing","Please enter a Patient ID."); return; }
+    QString rawPid = patientIdEdit->text().trimmed();
+    QString pidDigits = rawPid;
+    if (pidDigits.startsWith("P-", Qt::CaseInsensitive))
+        pidDigits = pidDigits.mid(2);
+    else if (pidDigits.startsWith("P", Qt::CaseInsensitive))
+        pidDigits = pidDigits.mid(1);
+    bool pidOk = false;
+    int patientIdNum = pidDigits.toInt(&pidOk);
+    if (!pidOk || patientIdNum <= 0) {
+        QMessageBox::warning(this,"Invalid Patient ID","Please enter a valid Patient ID (e.g. P-101 or 101)."); return; }
     if (clinicCombo->currentIndex() <= 0) {
         QMessageBox::warning(this,"Missing","Please select a clinic."); return; }
     if (currentBasePrice <= 0) {
         QMessageBox::warning(this,"Missing","Please select a valid clinic."); return; }
     if (cardHolderEdit->text().trimmed().isEmpty()) {
         QMessageBox::warning(this,"Missing","Please enter the card holder name."); return; }
-    if (cardNumberEdit->text().trimmed().length() < 8) {
-        QMessageBox::warning(this,"Invalid Card","Card number must be at least 8 digits."); return; }
-    if (cvvEdit->text().trimmed().length() < 3) {
-        QMessageBox::warning(this,"Invalid CVV","CVV must be at least 3 digits."); return; }
+    QString cleanCard = cardNumberEdit->text().trimmed();
+    cleanCard.remove(' ').remove('-');
+    bool cardAllDigits = !cleanCard.isEmpty();
+    for (QChar ch : cleanCard) if (!ch.isDigit()) { cardAllDigits = false; break; }
+    if (!cardAllDigits || cleanCard.length() < 8) {
+        QMessageBox::warning(this,"Invalid Card","Card number must contain at least 8 digits."); return; }
+    QString cleanCvv = cvvEdit->text().trimmed();
+    bool cvvAllDigits = !cleanCvv.isEmpty();
+    for (QChar ch : cleanCvv) if (!ch.isDigit()) { cvvAllDigits = false; break; }
+    if (!cvvAllDigits || cleanCvv.length() < 3) {
+        QMessageBox::warning(this,"Invalid CVV","CVV must contain at least 3 digits."); return; }
 
     paymentTerminal.setCardDetails(
-        cardNumberEdit->text().toStdString(),
-        cardHolderEdit->text().toStdString(),
-        expiryEdit->text().toStdString(),
-        cvvEdit->text().toStdString());
+        cleanCard.toStdString(),
+        cardHolderEdit->text().trimmed().toStdString(),
+        expiryEdit->text().trimmed().toStdString(),
+        cleanCvv.toStdString());
 
     double insCovers  = currentBasePrice * currentInsurancePct;
     double patientPay = currentBasePrice - insCovers;
@@ -248,11 +273,14 @@ void FinancialPage::processPayment() {
     bool ok = paymentTerminal.processTransaction(patientPay);
     if (!ok) { QMessageBox::critical(this,"Failed","Transaction failed. Check card details."); return; }
 
-    static int billCounter = 1;
+    int maxBillId = 0;
+    for (const auto& existing : billingManager.loadAllBills())
+        if (existing.billId > maxBillId) maxBillId = existing.billId;
+
     QStringList clinics = {"","ENT","Dermatology","Cardiology"};
     Financials::Financialdata bill;
-    bill.billId          = billCounter++;
-    bill.PatientId       = patientIdEdit->text().toInt();
+    bill.billId          = maxBillId + 1;
+    bill.PatientId       = patientIdNum;
     bill.serviceDetails  = clinics[clinicCombo->currentIndex()].toStdString() + " Consultation";
     bill.totalAmount     = patientPay;
     bill.insuranceCoverage = insCovers;
@@ -279,7 +307,7 @@ void FinancialPage::refreshBillsTable() {
         int row = billsTable->rowCount();
         billsTable->insertRow(row);
         billsTable->setItem(row,0,new QTableWidgetItem(QString("B%1").arg(b.billId,3,10,QChar('0'))));
-        billsTable->setItem(row,1,new QTableWidgetItem(QString("P%1").arg(b.PatientId)));
+        billsTable->setItem(row,1,new QTableWidgetItem(QString("P-%1").arg(b.PatientId)));
         billsTable->setItem(row,2,new QTableWidgetItem(QString::fromStdString(b.serviceDetails)));
         billsTable->setItem(row,3,new QTableWidgetItem(QString::number(b.totalAmount,'f',0)));
         QDateTime dt;

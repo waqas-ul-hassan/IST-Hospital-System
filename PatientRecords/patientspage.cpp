@@ -398,16 +398,22 @@ void PatientsPage::showAddPatientDialog() {
 
     connect(cancelBtn, &QPushButton::clicked, dlg, &QDialog::reject);
     connect(saveBtn, &QPushButton::clicked, [&]() {
-        if (nameEdit->text().trimmed().isEmpty()) {
+        QString trimmedName = nameEdit->text().trimmed();
+        QString trimmedId   = idEdit->text().trimmed();
+        if (trimmedName.isEmpty()) {
             showStyledMessage(dlg, "Missing", "Please enter a patient name.", QMessageBox::Warning);
             return;
         }
-        if (idEdit->text().trimmed().isEmpty()) {
+        if (trimmedId.isEmpty()) {
             showStyledMessage(dlg, "Missing", "Please enter a patient ID.", QMessageBox::Warning);
             return;
         }
+        if (trimmedName.contains(',') || trimmedId.contains(',')) {
+            showStyledMessage(dlg, "Invalid Character", "Name and ID cannot contain commas.", QMessageBox::Warning);
+            return;
+        }
         for (auto* p : patients) {
-            if (QString::fromStdString(p->get_p_id()) == idEdit->text().trimmed()) {
+            if (QString::fromStdString(p->get_p_id()).compare(trimmedId, Qt::CaseInsensitive) == 0) {
                 showStyledMessage(dlg, "Duplicate", "A patient with this ID already exists.", QMessageBox::Warning);
                 return;
             }
@@ -416,8 +422,8 @@ void PatientsPage::showAddPatientDialog() {
         bool hasIns = insCheck->isChecked();
         string insName = hasIns ? insCombo->currentText().toStdString() : "None";
         auto* newPat = new MedicalRecords::patient(
-            nameEdit->text().trimmed().toStdString(),
-            idEdit->text().trimmed().toStdString(),
+            trimmedName.toStdString(),
+            trimmedId.toStdString(),
             ageSpin->value(),
             hasIns, insName);
 
@@ -497,8 +503,13 @@ void PatientsPage::showEditPatientDialog() {
 
     connect(cancelBtn, &QPushButton::clicked, dlg, &QDialog::reject);
     connect(saveBtn, &QPushButton::clicked, [&]() {
-        if (nameEdit->text().trimmed().isEmpty()) {
+        QString trimmedName = nameEdit->text().trimmed();
+        if (trimmedName.isEmpty()) {
             showStyledMessage(dlg, "Missing", "Name cannot be empty.", QMessageBox::Warning);
+            return;
+        }
+        if (trimmedName.contains(',')) {
+            showStyledMessage(dlg, "Invalid Character", "Name cannot contain commas.", QMessageBox::Warning);
             return;
         }
         bool hasIns = insCheck->isChecked();
@@ -506,7 +517,7 @@ void PatientsPage::showEditPatientDialog() {
 
         auto oldRecs = p->get_history();
         auto* updated = new MedicalRecords::patient(
-            nameEdit->text().trimmed().toStdString(),
+            trimmedName.toStdString(),
             p->get_p_id(),
             ageSpin->value(),
             hasIns, insName);
@@ -587,21 +598,33 @@ void PatientsPage::showAddRecordDialog() {
 
     connect(cancelBtn, &QPushButton::clicked, dlg, &QDialog::reject);
     connect(saveBtn, &QPushButton::clicked, [&]() {
-        if (diagEdit->toPlainText().trimmed().isEmpty()) {
+        QString cleanDiag = diagEdit->toPlainText().trimmed();
+        if (cleanDiag.isEmpty()) {
             showStyledMessage(dlg, "Missing", "Please enter a diagnosis.", QMessageBox::Warning);
             return;
         }
+        cleanDiag.replace("\r\n", " ").replace('\n', ' ').replace('\r', ' ').replace(',', ';');
 
-        static int recCounter = 200;
+        int maxRecNum = 200;
+        for (auto* pat : patients) {
+            for (auto* existing : pat->get_history()) {
+                QString rid = QString::fromStdString(existing->get_record_id());
+                if (rid.startsWith("REC-")) {
+                    bool ok = false;
+                    int num = rid.mid(4).toInt(&ok);
+                    if (ok && num > maxRecNum) maxRecNum = num;
+                }
+            }
+        }
 
         int docId = docCount > 0 ? doctors[docCombo->currentIndex()]->getId() : 0;
 
         auto* rec = new MedicalRecords::med_rec(
             p->get_name(), p->get_p_id(), p->get_age(),
-            "REC-" + to_string(++recCounter),
+            "REC-" + to_string(maxRecNum + 1),
             dateEdit->date().toString("yyyy-MM-dd").toStdString(),
             clinicCombo->currentText().toStdString(),
-            diagEdit->toPlainText().trimmed().toStdString(),
+            cleanDiag.toStdString(),
             docId);
 
         p->add_record(rec);

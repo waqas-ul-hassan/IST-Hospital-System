@@ -277,6 +277,10 @@ void SchedulePage::showAddDoctorDialog() {
     connect(cancelBtn, &QPushButton::clicked, dlg, &QDialog::reject);
     connect(addBtn, &QPushButton::clicked, [&]() {
         int idx = docCombo->currentIndex();
+        if (idx < 0 || idx >= docCount) {
+            showStyledMessage(dlg, "No Doctor", "No doctor is available to schedule.", QMessageBox::Warning);
+            return;
+        }
         bool anyChecked = false;
         for (const auto& day : days) {
             if (checkboxes[day]->isChecked()) {

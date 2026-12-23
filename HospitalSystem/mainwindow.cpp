@@ -156,8 +156,10 @@ void MainWindow::switchPage(int index) {
 void MainWindow::setupStyle() {
     qApp->setStyleSheet(R"(
 /* ---- Global ---- */
-QWidget { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; }
-QMainWindow { background: #f0f2f5; }
+QWidget { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; color: #1f2937; }
+QMainWindow, QStackedWidget#mainStack { background: #f0f2f5; }
+QScrollArea { background: #f0f2f5; border: none; }
+QScrollArea > QWidget, QScrollArea > QWidget > QWidget { background: #f0f2f5; }
 
 /* ---- Sidebar ---- */
 QWidget#sidebar { background: #0D1B2A; }
@@ -245,9 +247,11 @@ QPushButton#dangerBtn:hover { background: #c0303c; }
 /* ---- Table ---- */
 QTableWidget {
     background: #ffffff;
+    alternate-background-color: #fafafa;
     border: none;
     gridline-color: #f3f4f6;
     selection-background-color: #e0f7fa;
+    selection-color: #0D1B2A;
 }
 QTableWidget::item { padding: 8px; color: #374151; }
 QHeaderView::section {
@@ -262,7 +266,7 @@ QHeaderView::section {
 }
 
 /* ---- Inputs ---- */
-QLineEdit, QComboBox, QDateEdit, QTimeEdit {
+QLineEdit, QComboBox, QDateEdit, QTimeEdit, QSpinBox {
     background: #f9fafb;
     border: 1px solid #e5e7eb;
     border-radius: 6px;
@@ -270,12 +274,19 @@ QLineEdit, QComboBox, QDateEdit, QTimeEdit {
     color: #374151;
     font-size: 14px;
 }
-QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QTimeEdit:focus {
+QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QTimeEdit:focus, QSpinBox:focus {
     border: 1px solid #00B4D8;
     background: #ffffff;
 }
 QComboBox::drop-down { border: none; }
 QComboBox::down-arrow { image: none; width: 0; }
+QComboBox QAbstractItemView {
+    background: #ffffff;
+    color: #374151;
+    selection-background-color: #e0f7fa;
+    selection-color: #0D1B2A;
+    border: 1px solid #e5e7eb;
+}
 
 /* ---- Scrollbar ---- */
 QScrollBar:vertical { width: 6px; background: #f0f2f5; }
@@ -295,10 +306,19 @@ QListWidget::item:selected { background: #e0f7fa; color: #0D1B2A; }
 QListWidget::item:hover    { background: #f9fafb; }
 
 /* ---- Dialog ---- */
-QDialog {
+QDialog, QMessageBox {
     background: #ffffff;
     border-radius: 12px;
 }
+QMessageBox QLabel { color: #1f2937; }
+QMessageBox QPushButton {
+    background: #f3f4f6;
+    color: #1f2937;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 6px 16px;
+}
+QMessageBox QPushButton:hover { background: #e5e7eb; }
 
 /* ---- CheckBox ---- */
 QCheckBox { color: #374151; spacing: 8px; }

@@ -16,7 +16,7 @@ private:
 public:
     string name;
     string spec;
-    Doctor(string n, string s, int i) : name(n), spec(s), id(i) {}
+    Doctor(string n, string s, int i) : id(i), name(n), spec(s) {}
     int getId() { return id; }
     string get_name() { return name; }
 };
@@ -70,7 +70,8 @@ inline Doctor** load_doctors(const string& filename, int& size) {
         };
         trim(Id); trim(name); trim(spec);
         if (Id.empty()) continue;
-        int id = stoi(Id);
+        int id = 0;
+        try { id = stoi(Id); } catch (...) { continue; }
         Doctor* doc = new Doctor(name, spec, id);
         add_doctor(&list, size, doc);
     }
@@ -87,8 +88,8 @@ class med_rec {
 public:
     med_rec(string name, string id, int age, string rID, string d,
             string clinic, string diag, int drID)
-        : p_name(name), p_id(id), p_age(age), recordID(rID),
-          date(d), clinicDepartment(clinic), diagnosis(diag), doctorID(drID) {}
+        : p_name(name), p_id(id), recordID(rID), date(d),
+          clinicDepartment(clinic), diagnosis(diag), p_age(age), doctorID(drID) {}
 
     string get_record_id()  { return recordID; }
     string get_patient_id() { return p_id; }
@@ -106,8 +107,8 @@ class patient {
     vector<med_rec*> history;
 public:
     patient(string name, string id, int age, bool has_ins, string ins_name)
-        : p_name(name), p_id(id), p_age(age),
-          has_insurance(has_ins), insurance_name(ins_name) {}
+        : p_name(name), p_id(id), insurance_name(ins_name),
+          p_age(age), has_insurance(has_ins) {}
 
     ~patient() { for (auto r : history) delete r; }
 
@@ -141,7 +142,10 @@ inline vector<patient*> load_patients(const string& filename) {
         };
         trim(id); trim(name); trim(ageStr); trim(ins);
         if (id.empty() || name.empty()) continue;
-        int age = ageStr.empty() ? 0 : stoi(ageStr);
+        int age = 0;
+        if (!ageStr.empty()) {
+            try { age = stoi(ageStr); } catch (...) { continue; }
+        }
         bool hasIns = (!ins.empty() && ins != "None");
         list.push_back(new patient(name, id, age, hasIns, ins));
     }
@@ -170,7 +174,10 @@ inline void load_medical_records(const string& filename, vector<patient*>& patie
         };
         trim(recID); trim(patID); trim(date); trim(clinic); trim(diag); trim(drIDStr);
         if (recID.empty() || patID.empty()) continue;
-        int drID = drIDStr.empty() ? 0 : stoi(drIDStr);
+        int drID = 0;
+        if (!drIDStr.empty()) {
+            try { drID = stoi(drIDStr); } catch (...) { continue; }
+        }
         for (auto* p : patients) {
             if (p->get_p_id() == patID) {
                 auto* rec = new med_rec(p->get_name(), patID, p->get_age(),
@@ -229,7 +236,7 @@ public:
         cardNumber = num; cardHolderName = holder;
         expiryDate = exp; cvv = cvvCode;
     }
-    bool processTransaction(double amount) {
+    bool processTransaction([[maybe_unused]] double amount) {
         if (cardNumber.length() < 8 || cvv.length() < 3) return false;
         cardNumber.clear(); cvv.clear();
         return true;
@@ -257,15 +264,26 @@ public:
         if (!file.is_open()) return all;
         string line;
         while (getline(file, line)) {
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            if (line.empty()) continue;
             stringstream ss(line);
             string t;
             Financialdata b;
-            getline(ss, t, '|'); if (t.empty()) continue; b.billId = stoi(t);
-            getline(ss, t, '|'); b.PatientId = stoi(t);
-            getline(ss, b.serviceDetails, '|');
-            getline(ss, t, '|'); b.totalAmount = stod(t);
-            getline(ss, t, '|'); b.insuranceCoverage = stod(t);
-            getline(ss, t, '|'); b.issuedate = stoll(t);
+            try {
+                if (!getline(ss, t, '|') || t.empty()) continue;
+                b.billId = stoi(t);
+                if (!getline(ss, t, '|') || t.empty()) continue;
+                b.PatientId = stoi(t);
+                if (!getline(ss, b.serviceDetails, '|')) continue;
+                if (!getline(ss, t, '|') || t.empty()) continue;
+                b.totalAmount = stod(t);
+                if (!getline(ss, t, '|') || t.empty()) continue;
+                b.insuranceCoverage = stod(t);
+                if (!getline(ss, t, '|') || t.empty()) continue;
+                b.issuedate = stoll(t);
+            } catch (...) {
+                continue;
+            }
             all.push_back(b);
         }
         file.close();
@@ -286,14 +304,17 @@ struct Appointment {
 class AppointmentQueue {
     vector<Appointment> appointments;
 public:
-    bool isDoctorBusy(const string& docName, const string& time) {
+    bool isDoctorBusy(const string& docName, const string& date, const string& time) {
         for (auto& a : appointments)
-            if (a.doctor_name == docName && a.time == time) return true;
+            if (a.status != "Cancelled" &&
+                a.doctor_name == docName &&
+                a.date == date &&
+                a.time == time) return true;
         return false;
     }
     bool book(const string& p, const string& doc, const string& d,
               const string& t, const string& c) {
-        if (isDoctorBusy(doc, t)) return false;
+        if (isDoctorBusy(doc, d, t)) return false;
         appointments.push_back(Appointment(p, doc, d, t, c));
         return true;
     }
