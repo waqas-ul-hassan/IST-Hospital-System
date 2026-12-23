@@ -35,7 +35,7 @@ The C++17 / Qt 6 desktop application implements five hospital management views:
 
 - **Language:** C++17
 - **GUI Framework:** Qt 6 (`core`, `gui`, `widgets`)
-- **Build System:** `qmake` (`HospitalSystem/AlNoorHospital.pro`)
+- **Build System:** `qmake` (`HospitalSystem/ISTHospitalSystem.pro`)
 - **Data Storage:** Plain structured text files (`doctors.txt`, `patient.txt`, `mr.txt`, `financial_records.txt`)
 
 ---
@@ -46,7 +46,7 @@ The C++17 / Qt 6 desktop application implements five hospital management views:
 IST-Hospital-System/
 │
 ├── HospitalSystem/                  # Desktop app entry point, window shell & unified backend (Qt 6)
-│   ├── AlNoorHospital.pro           # qmake project file (TARGET = AlNoorHospital)
+│   ├── ISTHospitalSystem.pro        # qmake project file (TARGET = ISTHospitalSystem)
 │   ├── backend.h                    # Unified header used by all compiled Qt pages
 │   ├── main.cpp                     # Sets QApplication metadata ("IST Hospital System")
 │   ├── mainwindow.h / .cpp          # Sidebar navigation, styling, fallback data & page switching
@@ -92,7 +92,7 @@ git clone https://github.com/waqas-ul-hassan/IST-Hospital-System.git
 cd IST-Hospital-System
 ```
 
-Because `HospitalSystem/AlNoorHospital.pro` references all `.cpp` and `.h` files relative to a single build directory, gather the active Qt sources into `build/` (ignored by `.gitignore`), build, and run from the repository root so the app reads `doctors.txt`, `patient.txt`, and `mr.txt`:
+Because `HospitalSystem/ISTHospitalSystem.pro` references all `.cpp` and `.h` files relative to a single build directory, gather the active Qt sources into `build/` (ignored by `.gitignore`), build, and run from the repository root so the app reads `doctors.txt`, `patient.txt`, and `mr.txt`:
 
 ```bash
 mkdir -p build
@@ -101,11 +101,11 @@ cp HospitalSystem/* \
    AppointmentSystem/appointmentspage.* \
    FinancialSystem/financialpage.* \
    ClinicsAndDoctors/schedulepage.* build/
-(cd build && qmake6 AlNoorHospital.pro && make -j"$(nproc)")
-./build/AlNoorHospital
+(cd build && qmake6 ISTHospitalSystem.pro && make -j"$(nproc)")
+./build/ISTHospitalSystem
 ```
 
-*(In Qt Creator on Windows/Linux, you can also open `AlNoorHospital.pro` with the page `.h`/`.cpp` files and `backend.h` in the project build directory, or configure a shadow build and set the working directory to the repository root.)*
+*(In Qt Creator on Windows/Linux, you can also open `ISTHospitalSystem.pro` with the page `.h`/`.cpp` files and `backend.h` in the project build directory, or configure a shadow build and set the working directory to the repository root.)*
 
 ---
 

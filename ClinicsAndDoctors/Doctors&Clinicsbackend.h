@@ -1,3 +1,4 @@
+#pragma once
 #include <iostream>
 #include <string>
 #include <fstream>
@@ -11,7 +12,7 @@ private:
 public:
     string name;
     string spec;
-    Doctor(string n, string s, int id) : name(n), spec(s), id(id) {}
+    Doctor(string n, string s, int id) : id(id), name(n), spec(s) {}
     int getId()
     {
         return id;
@@ -100,12 +101,16 @@ Doctor** load_doctors(const string& filename, int& size) {
     size = 0;
     string line;
     while (getline(file, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
         stringstream ss(line);
         string Id, name, spec;
         getline(ss, Id, ',');
         getline(ss, name, ',');
         getline(ss, spec, ',');
-        int id = stoi(Id);
+        if (Id.empty()) continue;
+        int id = 0;
+        try { id = stoi(Id); } catch (...) { continue; }
         Doctor* doc = new Doctor(name, spec, id);
         add_doctor(&list, size, doc);
     }
@@ -123,10 +128,13 @@ Clinic** load_clinics(const string& filename, int& size) {
     size = 0;
     string line;
     while (getline(file, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
         stringstream ss(line);
         string name, room;
         getline(ss, name, ',');
         getline(ss, room, ',');
+        if (name.empty()) continue;
         Clinic* cln = new Clinic(name, room);
         add_clinic(&list, size, cln);
     }

@@ -31,9 +31,9 @@ void showStyledMessage(QWidget* parent, const QString& title, const QString& tex
     msgBox.exec();
 }
 
-void savePatientsToFile(const QVector<MedicalRecords::patient*>& patients, const string& filepath) {
+bool savePatientsToFile(const QVector<MedicalRecords::patient*>& patients, const string& filepath) {
     ofstream outFile(filepath);
-    if (!outFile.is_open()) return;
+    if (!outFile.is_open()) return false;
 
     for (auto* p : patients) {
         outFile << p->get_p_id() << ","
@@ -42,11 +42,12 @@ void savePatientsToFile(const QVector<MedicalRecords::patient*>& patients, const
                 << p->get_insurance() << "\n";
     }
     outFile.close();
+    return outFile.good();
 }
 
-void saveMedicalRecordsToFile(const QVector<MedicalRecords::patient*>& patients, const string& filepath) {
+bool saveMedicalRecordsToFile(const QVector<MedicalRecords::patient*>& patients, const string& filepath) {
     ofstream outFile(filepath);
-    if (!outFile.is_open()) return;
+    if (!outFile.is_open()) return false;
 
     for (auto* p : patients) {
         for (auto* rec : p->get_history()) {
@@ -59,6 +60,7 @@ void saveMedicalRecordsToFile(const QVector<MedicalRecords::patient*>& patients,
         }
     }
     outFile.close();
+    return outFile.good();
 }
 }
 
@@ -72,8 +74,9 @@ PatientsPage::PatientsPage(QVector<MedicalRecords::patient*>& pts,
     mainLay->setSpacing(0);
 
     auto* leftPanel = new QWidget();
-    leftPanel->setFixedWidth(290);
-    leftPanel->setStyleSheet("background:#ffffff; border-right:1px solid #e5e7eb;");
+    leftPanel->setObjectName("patientsLeftPanel");
+    leftPanel->setFixedWidth(300);
+    leftPanel->setStyleSheet("QWidget#patientsLeftPanel { background:#ffffff; border-right:1px solid #e5e7eb; }");
     auto* leftLay = new QVBoxLayout(leftPanel);
     leftLay->setContentsMargins(0,0,0,0);
     leftLay->setSpacing(0);
@@ -81,15 +84,16 @@ PatientsPage::PatientsPage(QVector<MedicalRecords::patient*>& pts,
     auto* topBar = new QWidget();
     topBar->setStyleSheet("background:#ffffff;");
     auto* topLay = new QVBoxLayout(topBar);
-    topLay->setContentsMargins(12,12,12,8);
+    topLay->setContentsMargins(14,14,14,10);
     topLay->setSpacing(8);
 
     auto* titleLbl = new QLabel("Patient Medical Records");
     titleLbl->setObjectName("pageTitle");
+    titleLbl->setStyleSheet("font-size: 19px; font-weight: bold; color: #0D1B2A;");
     titleLbl->setWordWrap(true);
     topLay->addWidget(titleLbl);
 
-    auto* searchEdit = new QLineEdit();
+    searchEdit = new QLineEdit();
     searchEdit->setPlaceholderText("Search patients...");
     searchEdit->setFixedHeight(36);
     topLay->addWidget(searchEdit);
@@ -166,13 +170,16 @@ void PatientsPage::refreshPatientList() {
     int prevRow = patientList->currentRow();
 
     patientList->clear();
+    QString filter = searchEdit ? searchEdit->text() : QString();
     for (auto* p : patients) {
         QString text = QString::fromStdString(p->get_name())
         + "\n"
             + QString::fromStdString(p->get_p_id());
         auto* item = new QListWidgetItem(text);
-        item->setSizeHint(QSize(patientList->width(), 58));
+        item->setSizeHint(QSize(0, 68));
         patientList->addItem(item);
+        if (!filter.isEmpty())
+            item->setHidden(!text.contains(filter, Qt::CaseInsensitive));
     }
     if (prevRow >= 0 && prevRow < patientList->count())
         patientList->setCurrentRow(prevRow);
@@ -313,8 +320,9 @@ void PatientsPage::refreshTimeline(MedicalRecords::patient* p) {
         QString bs = clinic == "Cardiology"  ? "background:#fee2e2; color:#dc2626;" :
                          clinic == "ENT"         ? "background:#dbeafe; color:#2563eb;" :
                          "background:#f3e8ff; color:#7c3aed;";
-        badge->setStyleSheet("border-radius:10px; padding:2px 10px; font-size:12px;" + bs);
-        headerRow->addWidget(badge);
+        badge->setStyleSheet("border-radius:10px; padding:2px 10px; font-size:12px; font-weight:bold;" + bs);
+        badge->setFixedHeight(24);
+        headerRow->addWidget(badge, 0, Qt::AlignVCenter);
         cl->addLayout(headerRow);
 
         string docName = "Unknown";
@@ -341,12 +349,12 @@ void PatientsPage::refreshTimeline(MedicalRecords::patient* p) {
 }
 
 void PatientsPage::showAddPatientDialog() {
-    auto* dlg = new QDialog(this);
-    dlg->setWindowTitle("Add New Patient");
-    dlg->setFixedWidth(460);
-    dlg->setModal(true);
+    QDialog dlg(this);
+    dlg.setWindowTitle("Add New Patient");
+    dlg.setFixedWidth(460);
+    dlg.setModal(true);
 
-    auto* lay = new QVBoxLayout(dlg);
+    auto* lay = new QVBoxLayout(&dlg);
     lay->setContentsMargins(24,24,24,24);
     lay->setSpacing(14);
 
@@ -396,25 +404,25 @@ void PatientsPage::showAddPatientDialog() {
     btnRow->addWidget(cancelBtn);
     lay->addLayout(btnRow);
 
-    connect(cancelBtn, &QPushButton::clicked, dlg, &QDialog::reject);
+    connect(cancelBtn, &QPushButton::clicked, &dlg, &QDialog::reject);
     connect(saveBtn, &QPushButton::clicked, [&]() {
         QString trimmedName = nameEdit->text().trimmed();
         QString trimmedId   = idEdit->text().trimmed();
         if (trimmedName.isEmpty()) {
-            showStyledMessage(dlg, "Missing", "Please enter a patient name.", QMessageBox::Warning);
+            showStyledMessage(&dlg, "Missing", "Please enter a patient name.", QMessageBox::Warning);
             return;
         }
         if (trimmedId.isEmpty()) {
-            showStyledMessage(dlg, "Missing", "Please enter a patient ID.", QMessageBox::Warning);
+            showStyledMessage(&dlg, "Missing", "Please enter a patient ID.", QMessageBox::Warning);
             return;
         }
         if (trimmedName.contains(',') || trimmedId.contains(',')) {
-            showStyledMessage(dlg, "Invalid Character", "Name and ID cannot contain commas.", QMessageBox::Warning);
+            showStyledMessage(&dlg, "Invalid Character", "Name and ID cannot contain commas.", QMessageBox::Warning);
             return;
         }
         for (auto* p : patients) {
             if (QString::fromStdString(p->get_p_id()).compare(trimmedId, Qt::CaseInsensitive) == 0) {
-                showStyledMessage(dlg, "Duplicate", "A patient with this ID already exists.", QMessageBox::Warning);
+                showStyledMessage(&dlg, "Duplicate", "A patient with this ID already exists.", QMessageBox::Warning);
                 return;
             }
         }
@@ -429,27 +437,30 @@ void PatientsPage::showAddPatientDialog() {
 
         patients.append(newPat);
 
-        savePatientsToFile(patients, "patient.txt");
+        bool saved = savePatientsToFile(patients, "patient.txt");
 
         refreshPatientList();
         patientList->setCurrentRow(patients.size() - 1);
-        dlg->accept();
-        showStyledMessage(this, "Added", nameEdit->text().trimmed() + " has been added successfully.", QMessageBox::Information);
+        dlg.accept();
+        if (!saved)
+            showStyledMessage(this, "Warning", trimmedName + " was added in memory, but failed to save patient.txt.", QMessageBox::Warning);
+        else
+            showStyledMessage(this, "Added", trimmedName + " has been added successfully.", QMessageBox::Information);
     });
 
-    dlg->exec();
+    dlg.exec();
 }
 
 void PatientsPage::showEditPatientDialog() {
     if (currentPatientIndex < 0) return;
     auto* p = patients[currentPatientIndex];
 
-    auto* dlg = new QDialog(this);
-    dlg->setWindowTitle("Edit Patient Info");
-    dlg->setFixedWidth(460);
-    dlg->setModal(true);
+    QDialog dlg(this);
+    dlg.setWindowTitle("Edit Patient Info");
+    dlg.setFixedWidth(460);
+    dlg.setModal(true);
 
-    auto* lay = new QVBoxLayout(dlg);
+    auto* lay = new QVBoxLayout(&dlg);
     lay->setContentsMargins(24,24,24,24);
     lay->setSpacing(14);
 
@@ -501,15 +512,15 @@ void PatientsPage::showEditPatientDialog() {
     btnRow->addWidget(cancelBtn);
     lay->addLayout(btnRow);
 
-    connect(cancelBtn, &QPushButton::clicked, dlg, &QDialog::reject);
+    connect(cancelBtn, &QPushButton::clicked, &dlg, &QDialog::reject);
     connect(saveBtn, &QPushButton::clicked, [&]() {
         QString trimmedName = nameEdit->text().trimmed();
         if (trimmedName.isEmpty()) {
-            showStyledMessage(dlg, "Missing", "Name cannot be empty.", QMessageBox::Warning);
+            showStyledMessage(&dlg, "Missing", "Name cannot be empty.", QMessageBox::Warning);
             return;
         }
         if (trimmedName.contains(',')) {
-            showStyledMessage(dlg, "Invalid Character", "Name cannot contain commas.", QMessageBox::Warning);
+            showStyledMessage(&dlg, "Invalid Character", "Name cannot contain commas.", QMessageBox::Warning);
             return;
         }
         bool hasIns = insCheck->isChecked();
@@ -529,27 +540,33 @@ void PatientsPage::showEditPatientDialog() {
         patients[currentPatientIndex] = updated;
         delete p;
 
-        savePatientsToFile(patients, "patient.txt");
+        bool saved = savePatientsToFile(patients, "patient.txt");
 
-        refreshPatientList();
+        {
+            QSignalBlocker blocker(patientList);
+            refreshPatientList();
+        }
         buildPatientPanel(updated);
-        dlg->accept();
-        showStyledMessage(this, "Updated", "Patient information updated successfully.", QMessageBox::Information);
+        dlg.accept();
+        if (!saved)
+            showStyledMessage(this, "Warning", "Patient updated in memory, but failed to save patient.txt.", QMessageBox::Warning);
+        else
+            showStyledMessage(this, "Updated", "Patient information updated successfully.", QMessageBox::Information);
     });
 
-    dlg->exec();
+    dlg.exec();
 }
 
 void PatientsPage::showAddRecordDialog() {
     if (currentPatientIndex < 0) return;
     auto* p = patients[currentPatientIndex];
 
-    auto* dlg = new QDialog(this);
-    dlg->setWindowTitle("Add Medical Record");
-    dlg->setFixedWidth(480);
-    dlg->setModal(true);
+    QDialog dlg(this);
+    dlg.setWindowTitle("Add Medical Record");
+    dlg.setFixedWidth(480);
+    dlg.setModal(true);
 
-    auto* lay = new QVBoxLayout(dlg);
+    auto* lay = new QVBoxLayout(&dlg);
     lay->setContentsMargins(24,24,24,24);
     lay->setSpacing(14);
 
@@ -596,11 +613,11 @@ void PatientsPage::showAddRecordDialog() {
     btnRow->addWidget(cancelBtn);
     lay->addLayout(btnRow);
 
-    connect(cancelBtn, &QPushButton::clicked, dlg, &QDialog::reject);
+    connect(cancelBtn, &QPushButton::clicked, &dlg, &QDialog::reject);
     connect(saveBtn, &QPushButton::clicked, [&]() {
         QString cleanDiag = diagEdit->toPlainText().trimmed();
         if (cleanDiag.isEmpty()) {
-            showStyledMessage(dlg, "Missing", "Please enter a diagnosis.", QMessageBox::Warning);
+            showStyledMessage(&dlg, "Missing", "Please enter a diagnosis.", QMessageBox::Warning);
             return;
         }
         cleanDiag.replace("\r\n", " ").replace('\n', ' ').replace('\r', ' ').replace(',', ';');
@@ -617,7 +634,8 @@ void PatientsPage::showAddRecordDialog() {
             }
         }
 
-        int docId = docCount > 0 ? doctors[docCombo->currentIndex()]->getId() : 0;
+        int dIdx = docCombo->currentIndex();
+        int docId = (doctors && dIdx >= 0 && dIdx < docCount) ? doctors[dIdx]->getId() : 0;
 
         auto* rec = new MedicalRecords::med_rec(
             p->get_name(), p->get_p_id(), p->get_age(),
@@ -629,12 +647,15 @@ void PatientsPage::showAddRecordDialog() {
 
         p->add_record(rec);
 
-        saveMedicalRecordsToFile(patients, "mr.txt");
+        bool saved = saveMedicalRecordsToFile(patients, "mr.txt");
 
         refreshTimeline(p);
-        dlg->accept();
-        showStyledMessage(this, "Saved", "Medical record added successfully.", QMessageBox::Information);
+        dlg.accept();
+        if (!saved)
+            showStyledMessage(this, "Warning", "Record added in memory, but failed to save mr.txt.", QMessageBox::Warning);
+        else
+            showStyledMessage(this, "Saved", "Medical record added successfully.", QMessageBox::Information);
     });
 
-    dlg->exec();
+    dlg.exec();
 }

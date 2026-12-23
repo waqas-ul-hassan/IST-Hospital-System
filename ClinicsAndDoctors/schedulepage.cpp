@@ -31,7 +31,7 @@ void showStyledMessage(QWidget* parent, const QString& title, const QString& tex
 SchedulePage::SchedulePage(Staff::Doctor** docs, int cnt, QWidget* parent)
     : QWidget(parent), doctors(docs), docCount(cnt)
 {
-    if (docCount > 0) {
+    if (doctors && docCount > 0) {
         for (int i = 0; i < docCount; i++) {
             for (int d = 0; d < 7; d++) {
                 if (d % docCount == i % docCount ||
@@ -82,28 +82,27 @@ SchedulePage::SchedulePage(Staff::Doctor** docs, int cnt, QWidget* parent)
 
     mainLay->addWidget(manageCard);
 
+    auto* gridOuterLay  = new QHBoxLayout();
+    gridOuterLay->setContentsMargins(0,0,0,0);
+    gridOuterLay->setSpacing(10);
+
     auto* scroll = new QScrollArea();
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
 
-    auto* gridContainer = new QWidget();
-    auto* gridOuterLay  = new QHBoxLayout(gridContainer);
-    gridOuterLay->setContentsMargins(0,0,0,0);
-    gridOuterLay->setSpacing(12);
-
     auto* calendarCard = new QFrame();
     calendarCard->setObjectName("card");
     auto* calLay = new QHBoxLayout(calendarCard);
-    calLay->setContentsMargins(16,16,16,16);
-    calLay->setSpacing(8);
+    calLay->setContentsMargins(10,12,10,12);
+    calLay->setSpacing(6);
 
     for (const auto& day : days) {
         auto* col = new QVBoxLayout();
-        col->setSpacing(8);
+        col->setSpacing(6);
 
         auto* dayLbl = new QLabel(day);
-        dayLbl->setStyleSheet("font-weight: bold; color: #0D1B2A; font-size: 13px;"
-                              "border-bottom: 2px solid #00B4D8; padding-bottom: 6px;");
+        dayLbl->setStyleSheet("font-weight: bold; color: #0D1B2A; font-size: 12px;"
+                              "border-bottom: 2px solid #00B4D8; padding-bottom: 4px;");
         col->addWidget(dayLbl);
 
         dayLayouts[day] = col;
@@ -111,13 +110,14 @@ SchedulePage::SchedulePage(Staff::Doctor** docs, int cnt, QWidget* parent)
         calLay->addLayout(col, 1);
     }
 
-    gridOuterLay->addWidget(calendarCard, 3);
+    scroll->setWidget(calendarCard);
+    gridOuterLay->addWidget(scroll, 1);
 
     auto* availCard = new QFrame();
     availCard->setObjectName("card");
-    availCard->setFixedWidth(200);
+    availCard->setFixedWidth(190);
     auto* availLay = new QVBoxLayout(availCard);
-    availLay->setContentsMargins(14,14,14,14);
+    availLay->setContentsMargins(12,12,12,12);
     availLay->setSpacing(8);
 
     auto* availTitle = new QLabel("Available Doctors");
@@ -126,19 +126,20 @@ SchedulePage::SchedulePage(Staff::Doctor** docs, int cnt, QWidget* parent)
 
     availDoctorsList = new QListWidget();
     availDoctorsList->setFrameShape(QFrame::NoFrame);
+    availDoctorsList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
     availDoctorsList->setStyleSheet(R"(
         QListWidget {
             border: none;
             background-color: #ffffff;
             color: #000000;
+            font-size: 12px;
         }
         QListWidget::item {
             border: 1px solid #e5e7eb;
             border-radius: 6px;
             margin-bottom: 6px;
-            padding: 8px;
-            min-height: 44px;
+            padding: 6px 8px;
             color: #000000;
         }
         QListWidget::item:selected {
@@ -156,7 +157,7 @@ SchedulePage::SchedulePage(Staff::Doctor** docs, int cnt, QWidget* parent)
         auto* item = new QListWidgetItem(
             QString::fromStdString(doctors[i]->name) + "\n" +
             QString::fromStdString(doctors[i]->spec));
-        item->setSizeHint(QSize(180, 56));
+        item->setSizeHint(QSize(0, 60));
         availDoctorsList->addItem(item);
     }
     availDoctorsList->setUniformItemSizes(false);
@@ -164,27 +165,27 @@ SchedulePage::SchedulePage(Staff::Doctor** docs, int cnt, QWidget* parent)
     availLay->addWidget(availDoctorsList);
     gridOuterLay->addWidget(availCard);
 
-    scroll->setWidget(gridContainer);
-    mainLay->addWidget(scroll);
+    mainLay->addLayout(gridOuterLay, 1);
 
     refreshGrid();
 }
 
 QWidget* SchedulePage::makeDoctorCard(Staff::Doctor* doc) {
     auto* card = new QFrame();
-    card->setStyleSheet("QFrame { background: #f8fafc; border: 1px solid #e5e7eb; "
-                        "border-radius: 6px; padding: 4px; }");
+    card->setObjectName("doctorCard");
+    card->setStyleSheet("QFrame#doctorCard { background: #f8fafc; border: 1px solid #e5e7eb; "
+                        "border-radius: 6px; }");
     auto* cl = new QVBoxLayout(card);
-    cl->setContentsMargins(8,8,8,8);
+    cl->setContentsMargins(6,6,6,6);
     cl->setSpacing(4);
 
     auto* nameLbl = new QLabel(QString::fromStdString(doc->name));
-    nameLbl->setStyleSheet("font-weight: bold; font-size: 12px; color: #0D1B2A;");
+    nameLbl->setStyleSheet("border: none; background: transparent; padding: 0; font-weight: bold; font-size: 11px; color: #0D1B2A;");
     nameLbl->setWordWrap(true);
     cl->addWidget(nameLbl);
 
     auto* specLbl = new QLabel(QString::fromStdString(doc->spec));
-    specLbl->setStyleSheet("font-size: 11px; color: #6b7280;");
+    specLbl->setStyleSheet("border: none; background: transparent; padding: 0; font-size: 10px; color: #6b7280;");
     cl->addWidget(specLbl);
 
     QString spec = QString::fromStdString(doc->spec);
@@ -195,8 +196,8 @@ QWidget* SchedulePage::makeDoctorCard(Staff::Doctor* doc) {
     else                             badgeStyle = "background:#f0fdf4; color:#16a34a;";
 
     auto* badge = new QLabel(spec);
-    badge->setStyleSheet("border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: bold;" + badgeStyle);
-    badge->setFixedHeight(20);
+    badge->setStyleSheet("border: none; border-radius: 8px; padding: 2px 6px; font-size: 10px; font-weight: bold;" + badgeStyle);
+    badge->setMinimumHeight(20);
     cl->addWidget(badge);
     return card;
 }
@@ -226,12 +227,12 @@ void SchedulePage::refreshGrid() {
 }
 
 void SchedulePage::showAddDoctorDialog() {
-    auto* dlg = new QDialog(this);
-    dlg->setWindowTitle("Add Doctor to Schedule");
-    dlg->setFixedWidth(460);
-    dlg->setModal(true);
+    QDialog dlg(this);
+    dlg.setWindowTitle("Add Doctor to Schedule");
+    dlg.setFixedWidth(460);
+    dlg.setModal(true);
 
-    auto* lay = new QVBoxLayout(dlg);
+    auto* lay = new QVBoxLayout(&dlg);
     lay->setContentsMargins(24,24,24,24);
     lay->setSpacing(14);
 
@@ -274,11 +275,11 @@ void SchedulePage::showAddDoctorDialog() {
     btnRow->addWidget(cancelBtn);
     lay->addLayout(btnRow);
 
-    connect(cancelBtn, &QPushButton::clicked, dlg, &QDialog::reject);
+    connect(cancelBtn, &QPushButton::clicked, &dlg, &QDialog::reject);
     connect(addBtn, &QPushButton::clicked, [&]() {
         int idx = docCombo->currentIndex();
         if (idx < 0 || idx >= docCount) {
-            showStyledMessage(dlg, "No Doctor", "No doctor is available to schedule.", QMessageBox::Warning);
+            showStyledMessage(&dlg, "No Doctor", "No doctor is available to schedule.", QMessageBox::Warning);
             return;
         }
         bool anyChecked = false;
@@ -292,24 +293,24 @@ void SchedulePage::showAddDoctorDialog() {
             }
         }
         if (!anyChecked) {
-            showStyledMessage(dlg, "No Days", "Please select at least one day.", QMessageBox::Warning);
+            showStyledMessage(&dlg, "No Days", "Please select at least one day.", QMessageBox::Warning);
             return;
         }
         refreshGrid();
-        dlg->accept();
+        dlg.accept();
         showStyledMessage(this, "Done", QString::fromStdString(doctors[idx]->name) + " added to schedule.", QMessageBox::Information);
     });
 
-    dlg->exec();
+    dlg.exec();
 }
 
 void SchedulePage::showRemoveDoctorDialog() {
-    auto* dlg = new QDialog(this);
-    dlg->setWindowTitle("Remove Doctor from Schedule");
-    dlg->setFixedWidth(420);
-    dlg->setModal(true);
+    QDialog dlg(this);
+    dlg.setWindowTitle("Remove Doctor from Schedule");
+    dlg.setFixedWidth(420);
+    dlg.setModal(true);
 
-    auto* lay = new QVBoxLayout(dlg);
+    auto* lay = new QVBoxLayout(&dlg);
     lay->setContentsMargins(24,24,24,24);
     lay->setSpacing(14);
 
@@ -354,12 +355,12 @@ void SchedulePage::showRemoveDoctorDialog() {
     btnRow->addWidget(cancelBtn);
     lay->addLayout(btnRow);
 
-    connect(cancelBtn, &QPushButton::clicked, dlg, &QDialog::reject);
+    connect(cancelBtn, &QPushButton::clicked, &dlg, &QDialog::reject);
     connect(removeBtn, &QPushButton::clicked, [&]() {
         int dIdx = docCombo->currentIndex();
         int dayIdx = dayCombo->currentIndex();
         if (dIdx <= 0 || dayIdx <= 0) {
-            showStyledMessage(dlg, "Select", "Please select a doctor and a day.", QMessageBox::Warning);
+            showStyledMessage(&dlg, "Select", "Please select a doctor and a day.", QMessageBox::Warning);
             return;
         }
         Staff::Doctor* targetDoc = doctors[dIdx - 1];
@@ -373,13 +374,13 @@ void SchedulePage::showRemoveDoctorDialog() {
             }
         }
         if (!found) {
-            showStyledMessage(dlg, "Not Found", QString::fromStdString(targetDoc->name) + " is not scheduled on " + selectedDay + ".", QMessageBox::Warning);
+            showStyledMessage(&dlg, "Not Found", QString::fromStdString(targetDoc->name) + " is not scheduled on " + selectedDay + ".", QMessageBox::Warning);
             return;
         }
         refreshGrid();
-        dlg->accept();
+        dlg.accept();
         showStyledMessage(this, "Done", QString::fromStdString(targetDoc->name) + " removed from " + selectedDay + ".", QMessageBox::Information);
     });
 
-    dlg->exec();
+    dlg.exec();
 }

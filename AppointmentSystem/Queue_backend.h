@@ -396,29 +396,29 @@ public:
 	}
 	vector<appointment*> get_daily_schedule(const string& date) {
 		vector<appointment*> daily_schedule;
-		for (const auto& appointment : appointments)
+		for (auto& appt : appointments)
 		{
-			if (appointment.get_date() == date)
+			if (appt.get_date() == date)
 			{
-				daily_schedule.push_back(&appointment);
+				daily_schedule.push_back(&appt);
 			}
 		}
 		return daily_schedule;
 	}
 	appointment* get_next_appointment(const string& patient_name) {
-		for (const auto& appointment : appointments)
+		for (auto& appt : appointments)
 		{
-			if (appointment.get_patient_name() == patient_name)
+			if (appt.get_patient_name() == patient_name)
 			{
-				return &appointment;
+				return &appt;
 			}
 		}
 		return nullptr;
 	}
 	bool doctorisbusy(const string& docName, const string& time) {
-		for (const auto& appointment : appointments)
+		for (const auto& appt : appointments)
 		{
-			if (appointment.get_doctor_name() == docName && appointment.get_time() == time)
+			if (appt.get_doctor_name() == docName && appt.get_time() == time)
 			{
 				return true;
 			}
@@ -450,14 +450,14 @@ public:
 		return false;
 	}
 	bool reschedule_appointment(const string& patient_name, const string& doctor_name, const string& old_date, const string& old_time, const string& new_date, const string& new_time) {
-		for (auto& appointment : appointments) {
-			if (appointment.get_patient_name() == patient_name && appointment.get_doctor_name() == doctor_name && appointment.get_date() == old_date && appointment.get_time() == old_time) {
+		for (auto& appt : appointments) {
+			if (appt.get_patient_name() == patient_name && appt.get_doctor_name() == doctor_name && appt.get_date() == old_date && appt.get_time() == old_time) {
 				if (doctorisbusy(doctor_name, new_time)) {
 					cout << "Doctor is busy at the new requested time. Please choose a different time." << endl;
 					return false;
 				}
 				else {
-					appointment = Appointments::appointment(patient_name, doctor_name, new_date, new_time, appointment.get_clinic_name());
+					appt = Appointments::appointment(patient_name, doctor_name, new_date, new_time, appt.get_clinic_name());
 					cout << "Appointment rescheduled successfully!" << endl;
 					return true;
 				}

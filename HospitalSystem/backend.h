@@ -320,7 +320,8 @@ public:
     }
     bool cancel(const string& p, const string& doc, const string& d, const string& t) {
         for (auto it = appointments.begin(); it != appointments.end(); ++it)
-            if (it->patient_name == p && it->doctor_name == doc &&
+            if (it->status != "Cancelled" &&
+                it->patient_name == p && it->doctor_name == doc &&
                 it->date == d && it->time == t) {
                 it->status = "Cancelled";
                 return true;

@@ -1,6 +1,7 @@
 #pragma once
 #include <QWidget>
 #include <QListWidget>
+#include <QLineEdit>
 #include <QLabel>
 #include <QVBoxLayout>
 #include <QVector>
@@ -30,6 +31,7 @@ private:
     Staff::Doctor** doctors;
     int docCount;
 
+    QLineEdit*   searchEdit       = nullptr;
     QListWidget* patientList;
     QWidget*     detailPanel;
     QVBoxLayout* detailLayout;

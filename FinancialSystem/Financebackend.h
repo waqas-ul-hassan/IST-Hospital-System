@@ -396,29 +396,29 @@ public:
 	}
 	vector<appointment*> get_daily_schedule(const string& date) {
 		vector<appointment*> daily_schedule;
-		for (const auto& appointment : appointments)
+		for (auto& appt : appointments)
 		{
-			if (appointment.get_date() == date)
+			if (appt.get_date() == date)
 			{
-				daily_schedule.push_back(&appointment);
+				daily_schedule.push_back(&appt);
 			}
 		}
 		return daily_schedule;
 	}
 	appointment* get_next_appointment(const string& patient_name) {
-		for (const auto& appointment : appointments)
+		for (auto& appt : appointments)
 		{
-			if (appointment.get_patient_name() == patient_name)
+			if (appt.get_patient_name() == patient_name)
 			{
-				return &appointment;
+				return &appt;
 			}
 		}
 		return nullptr;
 	}
 	bool doctorisbusy(const string& docName, const string& time) {
-		for (const auto& appointment : appointments)
+		for (const auto& appt : appointments)
 		{
-			if (appointment.get_doctor_name() == docName && appointment.get_time() == time)
+			if (appt.get_doctor_name() == docName && appt.get_time() == time)
 			{
 				return true;
 			}
@@ -450,14 +450,14 @@ public:
 		return false;
 	}
 	bool reschedule_appointment(const string& patient_name, const string& doctor_name, const string& old_date, const string& old_time, const string& new_date, const string& new_time) {
-		for (auto& appointment : appointments) {
-			if (appointment.get_patient_name() == patient_name && appointment.get_doctor_name() == doctor_name && appointment.get_date() == old_date && appointment.get_time() == old_time) {
+		for (auto& appt : appointments) {
+			if (appt.get_patient_name() == patient_name && appt.get_doctor_name() == doctor_name && appt.get_date() == old_date && appt.get_time() == old_time) {
 				if (doctorisbusy(doctor_name, new_time)) {
 					cout << "Doctor is busy at the new requested time. Please choose a different time." << endl;
 					return false;
 				}
 				else {
-					appointment = Appointments::appointment(patient_name, doctor_name, new_date, new_time, appointment.get_clinic_name());
+					appt = Appointments::appointment(patient_name, doctor_name, new_date, new_time, appt.get_clinic_name());
 					cout << "Appointment rescheduled successfully!" << endl;
 					return true;
 				}
@@ -691,198 +691,3 @@ public:
 
 }
 
-
-#include <ctime>
-
-namespace Financials {
-
-struct Financialdata {
-	int billId;
-	int PatientId;
-	string serviceDetails;
-	double totalAmount;
-	double insuranceCoverage;
-	time_t issuedate;
-};
-
-class BillingManager {
-private:
-
-	const string fileName = "financial_records.txt";
-public:
-
-	bool saveBill(const Financialdata& bill) {
-
-		ofstream file(fileName, ios::app);
-
-		if (!file.is_open()) {
-			cerr << "Error: Could not open file for writing." << endl;
-			return false;
-		}
-
-		file << bill.billId << "|"
-			<< bill.PatientId << "|"
-			<< bill.serviceDetails << "|"
-			<< bill.totalAmount << "|"
-			<< bill.insuranceCoverage << "|"
-			<< bill.issuedate << "\n";
-
-		file.close();
-		return true;
-	}
-	vector<Financialdata> loadAllBills() {
-		vector<Financialdata> allBills;
-
-
-		ifstream file(fileName);
-
-		if (!file.is_open()) {
-			cerr << "Notice: No existing records found." << endl;
-			return allBills;
-		}
-
-		string line;
-
-		while (getline(file, line)) {
-			stringstream ss(line);
-			string tempStr;
-			Financialdata currentBill;
-
-			getline(ss, tempStr, '|');
-			currentBill.billId = stoi(tempStr);
-
-			getline(ss, tempStr, '|');
-			currentBill.PatientId = stoi(tempStr);
-
-			getline(ss, currentBill.serviceDetails, '|');
-
-			getline(ss, tempStr, '|');
-			currentBill.totalAmount = stod(tempStr);
-
-			getline(ss, tempStr, '|');
-			currentBill.insuranceCoverage = stod(tempStr);
-
-			getline(ss, tempStr, '|');
-			currentBill.issuedate = stoll(tempStr);
-
-
-			allBills.push_back(currentBill);
-		}
-
-		file.close();
-		return allBills;
-	}
-};
-
-class PaymentProcess {
-private:
-	string cardNumber;
-	string cardHolderName;
-	string expiryDate;
-	string cvv;
-
-	string hideCardNumber(const string& cardToHide) {
-		if (cardToHide.length() < 6) return "Invalid Card";
-
-		string masked = "";
-		for (size_t i = 0; i < cardToHide.length() - 4; ++i) {
-			masked += "*";
-		}
-		masked += cardToHide.substr(cardToHide.length() - 4);
-		return masked;
-	}
-public:
-	void setCardDetails(const string& number, const string& holder, const string& expiry, const string& cvvCode) {
-		cardNumber = number;
-		cardHolderName = holder;
-		expiryDate = expiry;
-		cvv = cvvCode;
-	}
-
-	void displayhideCard() {
-		cout << "Card Holder: " << cardHolderName << endl;
-		cout << "Card Number: " << hideCardNumber(cardNumber) << endl;
-		cout << "Expiry Date: " << expiryDate << endl;
-	}
-
-	bool processTransaction(double amount) {
-		cout << "\n--- Initiating Secure Transaction ---" << endl;
-
-		if (cardNumber.length() < 16 || cvv.length() < 3) {
-			cerr << "Transaction Failed: Invalid card details." << endl;
-			return false;
-		}
-
-		displayhideCard();
-		cout << "Processing charge of $" << amount << "..." << endl;
-		cout << "Transaction Approved by Bank!" << endl;
-		cout << "-------------------------------------\n" << endl;
-
-		cardNumber.clear();
-		cvv.clear();
-
-		return true;
-	}
-};
-class Reporting {
-public:
-	void generateReport(const vector<Financialdata>& bills) {
-		double totalRevenue = 0.0;
-		double totalInsurance = 0.0;
-		for (const auto& bill : bills) {
-			totalRevenue += bill.totalAmount;
-			totalInsurance += bill.insuranceCoverage;
-		}
-		cout << "\n--- Financial Report ---" << endl;
-		cout << "Total Revenue: $" << totalRevenue << endl;
-		cout << "Total Insurance Coverage: $" << totalInsurance << endl;
-		cout << "Net Revenue: $" << (totalRevenue - totalInsurance) << endl;
-	}
-};
-class Insurance {
-private:
-	double AXA = 0.80;
-	double Metlife = 0.70;
-	double Allianz = 0.90;
-public:
-	double getCoverage(const string& provider) {
-		if (provider == "AXA") return AXA;
-		else if (provider == "Metlife") return Metlife;
-		else if (provider == "Allianz") return Allianz;
-		else {
-			cerr << "Warning: Unknown insurance provider. Defaulting to 0% coverage." << endl;
-			return 0.0;
-		}
-	}
-};
-class ClinicPricing {
-public:
-	double getBasePrice(const string& clinicName) {
-		if (clinicName == "ENT") return 500.00;
-		else if (clinicName == "Dermatology") return 600.00;
-		else if (clinicName == "Cardiology") return 1000.00;
-		else {
-			cerr << "Warning: Unknown clinic." << endl;
-			return 0.0;
-		}
-	}
-};
-class logs {
-public:
-	void logTransaction(const Financialdata& bill, bool success) {
-		ofstream logFile("transaction_logs.txt", ios::app);
-		if (!logFile.is_open()) {
-			cerr << "Error: Could not open log file." << endl;
-			return;
-		}
-		logFile << "Timestamp: " << time(0)
-			<< " | Bill ID: " << bill.billId
-			<< " | Patient ID: " << bill.PatientId
-			<< " | Amount: $" << bill.totalAmount
-			<< " | Status: " << (success ? "Success" : "Failure")
-			<< "\n";
-		logFile.close();
-	}
-};
-
-} 

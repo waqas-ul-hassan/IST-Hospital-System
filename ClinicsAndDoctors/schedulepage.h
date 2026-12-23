@@ -17,8 +17,6 @@ private slots:
     void showRemoveDoctorDialog();
 
 private:
-    void buildScheduleGrid();
-
     void refreshGrid();
 
     QWidget* makeDoctorCard(Staff::Doctor* doc);

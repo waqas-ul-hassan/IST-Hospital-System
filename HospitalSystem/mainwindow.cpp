@@ -9,6 +9,7 @@
 #include <QVBoxLayout>
 #include <QFile>
 #include <QApplication>
+#include <QPalette>
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle("IST Hospital System");
@@ -154,6 +155,26 @@ void MainWindow::switchPage(int index) {
 }
 
 void MainWindow::setupStyle() {
+    QPalette lightPal;
+    lightPal.setColor(QPalette::Window,          QColor("#f0f2f5"));
+    lightPal.setColor(QPalette::WindowText,      QColor("#1f2937"));
+    lightPal.setColor(QPalette::Base,            QColor("#ffffff"));
+    lightPal.setColor(QPalette::AlternateBase,   QColor("#f9fafb"));
+    lightPal.setColor(QPalette::ToolTipBase,     QColor("#ffffff"));
+    lightPal.setColor(QPalette::ToolTipText,     QColor("#1f2937"));
+    lightPal.setColor(QPalette::Text,            QColor("#1f2937"));
+    lightPal.setColor(QPalette::Button,          QColor("#f3f4f6"));
+    lightPal.setColor(QPalette::ButtonText,      QColor("#1f2937"));
+    lightPal.setColor(QPalette::BrightText,      QColor("#dc2626"));
+    lightPal.setColor(QPalette::Highlight,       QColor("#00B4D8"));
+    lightPal.setColor(QPalette::HighlightedText, QColor("#ffffff"));
+    lightPal.setColor(QPalette::PlaceholderText, QColor("#9ca3af"));
+    lightPal.setColor(QPalette::Disabled, QPalette::WindowText, QColor("#9ca3af"));
+    lightPal.setColor(QPalette::Disabled, QPalette::Text,       QColor("#9ca3af"));
+    lightPal.setColor(QPalette::Disabled, QPalette::ButtonText, QColor("#9ca3af"));
+    lightPal.setColor(QPalette::Disabled, QPalette::Base,       QColor("#f3f4f6"));
+    qApp->setPalette(lightPal);
+
     qApp->setStyleSheet(R"(
 /* ---- Global ---- */
 QWidget { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; color: #1f2937; }
@@ -286,6 +307,66 @@ QComboBox QAbstractItemView {
     selection-background-color: #e0f7fa;
     selection-color: #0D1B2A;
     border: 1px solid #e5e7eb;
+}
+
+/* ---- Calendar Popup ---- */
+QCalendarWidget {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+}
+QCalendarWidget QWidget {
+    background-color: #ffffff;
+    alternate-background-color: #f1f5f9;
+    color: #1f2937;
+}
+QCalendarWidget QWidget#qt_calendar_navigationbar {
+    background-color: #e0f7fa;
+    border-bottom: 1px solid #bae6fd;
+    padding: 4px;
+}
+QCalendarWidget QToolButton {
+    background-color: transparent;
+    color: #0D1B2A;
+    font-weight: bold;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+QCalendarWidget QToolButton:hover {
+    background-color: #bae6fd;
+    color: #0D1B2A;
+}
+QCalendarWidget QToolButton::menu-indicator {
+    image: none;
+    width: 0;
+}
+QCalendarWidget QMenu {
+    background-color: #ffffff;
+    color: #1f2937;
+    border: 1px solid #e5e7eb;
+}
+QCalendarWidget QMenu::item:selected {
+    background-color: #e0f7fa;
+    color: #0D1B2A;
+}
+QCalendarWidget QSpinBox {
+    background-color: #ffffff;
+    color: #0D1B2A;
+    border: 1px solid #00B4D8;
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+QCalendarWidget QAbstractItemView:enabled {
+    background-color: #ffffff;
+    alternate-background-color: #f1f5f9;
+    color: #1f2937;
+    selection-background-color: #00B4D8;
+    selection-color: #ffffff;
+    gridline-color: #e5e7eb;
+    outline: 0;
+}
+QCalendarWidget QAbstractItemView:disabled {
+    color: #9ca3af;
 }
 
 /* ---- Scrollbar ---- */

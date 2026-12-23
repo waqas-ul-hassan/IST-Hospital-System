@@ -73,7 +73,7 @@ AppointmentsPage::AppointmentsPage(Staff::Doctor** docs, int cnt,
     clinicEdit->setPlaceholderText("Auto-filled from selected doctor");
     clinicEdit->setReadOnly(true);
     clinicEdit->setFixedHeight(40);
-    clinicEdit->setStyleSheet("background:#f3f4f6; color:#9ca3af;");
+    clinicEdit->setStyleSheet("background:#f3f4f6; color:#4b5563;");
     addField("Clinic (auto)", clinicEdit);
 
     auto* checkBtn = new QPushButton("Check Availability");

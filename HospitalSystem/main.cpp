@@ -11,11 +11,13 @@ int main(int argc, char* argv[]) {
     MainWindow window;
 
     QScreen* screen = QGuiApplication::primaryScreen();
-    QRect sg = screen->availableGeometry();
-
     window.resize(1280, 800);
-    window.move((sg.width()  - window.width())  / 2,
-                (sg.height() - window.height()) / 2);
+    if (screen) {
+        QRect sg = screen->availableGeometry();
+        int x = qMax(sg.x(), sg.x() + (sg.width()  - window.width())  / 2);
+        int y = qMax(sg.y(), sg.y() + (sg.height() - window.height()) / 2);
+        window.move(x, y);
+    }
 
     window.show();
 

@@ -98,8 +98,10 @@ FinancialPage::FinancialPage(QWidget* parent) : QWidget(parent) {
             this, &FinancialPage::onInsuranceChanged);
 
     auto* breakdownCard = new QFrame();
-    breakdownCard->setStyleSheet("background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px; padding:12px;");
+    breakdownCard->setObjectName("breakdownCard");
+    breakdownCard->setStyleSheet("QFrame#breakdownCard { background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px; }");
     auto* bdLay = new QVBoxLayout(breakdownCard);
+    bdLay->setContentsMargins(16,12,16,12);
     bdLay->setSpacing(6);
 
     auto makeRow = [&](const QString& lbl, QLabel*& valLbl, bool bold = false) {
@@ -252,12 +254,12 @@ void FinancialPage::processPayment() {
     QString cleanCard = cardNumberEdit->text().trimmed();
     cleanCard.remove(' ').remove('-');
     bool cardAllDigits = !cleanCard.isEmpty();
-    for (QChar ch : cleanCard) if (!ch.isDigit()) { cardAllDigits = false; break; }
+    for (QChar ch : cleanCard) if (ch < '0' || ch > '9') { cardAllDigits = false; break; }
     if (!cardAllDigits || cleanCard.length() < 8) {
         QMessageBox::warning(this,"Invalid Card","Card number must contain at least 8 digits."); return; }
     QString cleanCvv = cvvEdit->text().trimmed();
     bool cvvAllDigits = !cleanCvv.isEmpty();
-    for (QChar ch : cleanCvv) if (!ch.isDigit()) { cvvAllDigits = false; break; }
+    for (QChar ch : cleanCvv) if (ch < '0' || ch > '9') { cvvAllDigits = false; break; }
     if (!cvvAllDigits || cleanCvv.length() < 3) {
         QMessageBox::warning(this,"Invalid CVV","CVV must contain at least 3 digits."); return; }
 
@@ -285,7 +287,10 @@ void FinancialPage::processPayment() {
     bill.totalAmount     = patientPay;
     bill.insuranceCoverage = insCovers;
     bill.issuedate       = time(nullptr);
-    billingManager.saveBill(bill);
+    if (!billingManager.saveBill(bill)) {
+        QMessageBox::critical(this,"Save Failed","Payment succeeded, but failed to save billing record to disk.");
+        return;
+    }
 
     QMessageBox::information(this,"Success",
         QString("Payment of %1 PKR processed successfully!").arg(patientPay,0,'f',0));

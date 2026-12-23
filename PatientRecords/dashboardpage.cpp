@@ -6,6 +6,7 @@
 #include <QPushButton>
 #include <QHeaderView>
 #include <QDate>
+#include <QColor>
 
 DashboardPage::DashboardPage(Appointments::AppointmentQueue* queue,
                              QVector<MedicalRecords::patient*>* pts,
@@ -45,10 +46,14 @@ DashboardPage::DashboardPage(Appointments::AppointmentQueue* queue,
         cl->setSpacing(8);
         auto* iconLbl = new QLabel(icon);
         iconLbl->setObjectName("kpiIcon");
+        QColor tint(color);
+        QString tintBg = QString("rgba(%1, %2, %3, 34)")
+                             .arg(tint.red()).arg(tint.green()).arg(tint.blue());
+        iconLbl->setAlignment(Qt::AlignCenter);
+        iconLbl->setFixedSize(44, 44);
         iconLbl->setStyleSheet(QString(
-            "color: %1; background: %2; border-radius: 8px;"
-            "padding: 8px; max-width: 44px; max-height: 44px;")
-            .arg(color).arg(color + "22"));
+            "color: %1; background: %2; border-radius: 8px;")
+            .arg(color, tintBg));
         cl->addWidget(iconLbl);
         valLbl->setObjectName("kpiValue");
         cl->addWidget(valLbl);
@@ -101,7 +106,8 @@ DashboardPage::DashboardPage(Appointments::AppointmentQueue* queue,
     apptTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     apptTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     apptTable->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
-    apptTable->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
+    apptTable->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Fixed);
+    apptTable->setColumnWidth(4, 116);
     apptTable->verticalHeader()->setVisible(false);
     apptTable->setEditTriggers(QTableWidget::NoEditTriggers);
     apptTable->setSelectionBehavior(QTableWidget::SelectRows);
@@ -124,7 +130,7 @@ DashboardPage::DashboardPage(Appointments::AppointmentQueue* queue,
 QLabel* DashboardPage::makeBadge(const QString& status) {
     auto* badge = new QLabel(status);
     badge->setAlignment(Qt::AlignCenter);
-    badge->setFixedSize(90, 24);
+    badge->setFixedSize(96, 26);
     badge->setStyleSheet("border-radius: 12px; font-size: 12px; font-weight: bold; padding: 2px 10px;");
 
     if (status == "Completed")
@@ -147,7 +153,7 @@ void DashboardPage::refresh() {
         auto bills = billing->loadAllBills();
         double total = 0;
         for (auto& b : bills) total += b.totalAmount + b.insuranceCoverage;
-        revenueVal->setText(QString::number((int)total));
+        revenueVal->setText(QString::number(total, 'f', 0));
     }
 
     apptTable->setRowCount(0);

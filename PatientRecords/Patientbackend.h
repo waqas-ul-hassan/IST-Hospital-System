@@ -202,17 +202,19 @@ inline void load_patients_from_file(QVector<patient*>& patients) {
     }
     string line;
     while (getline(inFile, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
         stringstream ss(line);
         string id, name, age_str, ins_name;
-        int age;
+        int age = 0;
         bool has_ins = false;
         getline(ss, id,      ',');
         getline(ss, name,    ',');
         getline(ss, age_str, ',');
         getline(ss, ins_name);
-        age = stoi(age_str);
-        if (ins_name != "None") { has_ins = true; }
+        if (id.empty() || age_str.empty()) continue;
+        try { age = stoi(age_str); } catch (...) { continue; }
+        if (ins_name != "None" && !ins_name.empty()) { has_ins = true; }
         patient* loaded_p = new patient(name, id, age, has_ins, ins_name);
         patients.append(loaded_p);
     }
@@ -241,17 +243,19 @@ inline void load_records_from_file(QVector<patient*>& patients) {
     }
     string line;
     while (getline(inFile, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
         stringstream ss(line);
         string r_id, p_id, date, clinic, diag, doc_id_str;
-        int doc_id;
+        int doc_id = 0;
         getline(ss, r_id,       ',');
         getline(ss, p_id,       ',');
         getline(ss, date,       ',');
         getline(ss, clinic,     ',');
         getline(ss, diag,       ',');
         getline(ss, doc_id_str);
-        doc_id = stoi(doc_id_str);
+        if (r_id.empty() || p_id.empty() || doc_id_str.empty()) continue;
+        try { doc_id = stoi(doc_id_str); } catch (...) { continue; }
         for (auto* p : patients) {
             if (p->get_p_id() == p_id) {
                 string p_name = p->get_name();
@@ -313,14 +317,21 @@ inline void load_doctors_from_file(Doctor**& docs, int& count) {
     docs = new Doctor*[count];
     int i = 0;
     while (getline(inFile, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
         stringstream ss(line);
         string id_str, name, spec;
         getline(ss, id_str, ',');
         getline(ss, name,   ',');
         getline(ss, spec,   ',');
-        docs[i++] = new Doctor(stoi(id_str), name, spec);
+        if (id_str.empty()) continue;
+        try {
+            docs[i++] = new Doctor(stoi(id_str), name, spec);
+        } catch (...) {
+            continue;
+        }
     }
+    count = i;
     inFile.close();
     cout << "Doctor Database Loaded: Staff files successfully integrated!\n";
 }
