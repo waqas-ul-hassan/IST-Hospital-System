@@ -810,7 +810,7 @@ P-105,Sara Khan,24,Metlife</pre>
       <div class="card">
         <pre class="tree">IST-Hospital-System/
 ├── HospitalSystem/          # Entry point, window shell &amp; unified backend (Qt 6)
-│   ├── AlNoorHospital.pro   # qmake project file (TARGET = AlNoorHospital)
+│   ├── ISTHospitalSystem.pro # qmake project file (TARGET = ISTHospitalSystem)
 │   ├── backend.h            # Unified header used by all compiled Qt pages
 │   ├── main.cpp             # Sets QApplication metadata ("IST Hospital System")
 │   ├── mainwindow.h / .cpp  # Sidebar navigation, styling &amp; page switching
@@ -860,11 +860,11 @@ cp HospitalSystem/* \
    AppointmentSystem/appointmentspage.* \
    FinancialSystem/financialpage.* \
    ClinicsAndDoctors/schedulepage.* build/
-(cd build &amp;&amp; qmake6 AlNoorHospital.pro &amp;&amp; make -j"$(nproc)")
-./build/AlNoorHospital</pre>
+(cd build &amp;&amp; qmake6 ISTHospitalSystem.pro &amp;&amp; make -j"$(nproc)")
+./build/ISTHospitalSystem</pre>
         </div>
         <p style="margin-top:12px;font-size:0.88rem;color:var(--muted);">
-          Running <code>./build/AlNoorHospital</code> from the repository root ensures it loads
+          Running <code>./build/ISTHospitalSystem</code> from the repository root ensures it loads
           <code>doctors.txt</code>, <code>patient.txt</code>, and <code>mr.txt</code> directly.
         </p>
       </div>
