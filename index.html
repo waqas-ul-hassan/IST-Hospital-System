@@ -828,7 +828,7 @@ P-105,Sara Khan,24,Metlife</pre>
 └── README.md</pre>
         <div class="note-banner">
           <strong>Notes &amp; Limitations:</strong> Operates as a single-user desktop session with direct access to all five views.
-          Appointment conflict checks prevent double-booking the same doctor at the same time slot. Card numbers and CVV inputs
+          Appointment conflict checks prevent double-booking the same doctor on the same date and time slot (ignoring cancelled entries). Patient IDs (e.g. P-101), sequential bill/record IDs, CSV sanitization, and digits-only card/CVV checks are validated; card numbers and CVV inputs
           are cleared immediately after payment processing and are never written to disk.
         </div>
       </div>
