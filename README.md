@@ -6,7 +6,7 @@
 [![Language](https://img.shields.io/badge/Language-C%2B%2B17-0F766E?style=flat-square&logo=cplusplus&logoColor=white)](main.cpp)
 [![GUI Framework](https://img.shields.io/badge/GUI-Qt%206%20Widgets-115E59?style=flat-square&logo=qt&logoColor=white)](CMakeLists.txt)
 [![Build System](https://img.shields.io/badge/Build-CMake%203.16%2B-0F172A?style=flat-square&logo=cmake&logoColor=white)](CMakeLists.txt)
-[![Storage](https://img.shields.io/badge/Storage-Flat--File%20(.txt)-0D9488?style=flat-square)](#9-data-structures-used)
+[![Storage](https://img.shields.io/badge/Storage-Flat--File%20%28.txt%29-0D9488?style=flat-square)](#9-data-structures-used)
 [![Live Showcase](https://img.shields.io/badge/Live%20Showcase-GitHub%20Pages-14B8A6?style=flat-square)](https://waqas-ul-hassan.github.io/IST-Hospital-System/)
 
 | Student Detail | Information |
