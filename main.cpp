@@ -12,7 +12,7 @@ struct Patient     { string id, name, age, phone; };
 struct Doctor      { string id, name, specialty; };
 struct Appointment { string id, patientId, patientName, doctor, date, time; };
 
-// ==================== 2. BASIC C++ FILE FUNCTIONS (WITH POINTERS) ====================
+// ==================== 2. BASIC C++ FILE FUNCTIONS ====================
 void loadPatients(Patient list[], int *count) {
     *count = 0;
     ifstream file("patients.txt");
@@ -42,9 +42,8 @@ bool deletePatient(string targetId) {
     ofstream temp("temp.txt");
     bool found = false;
     for (int i = 0; i < count; i++) {
-        Patient *p = &list[i];
-        if (p->id == targetId) found = true;
-        else temp << p->id << "\n" << p->name << "\n" << p->age << "\n" << p->phone << "\n";
+        if (list[i].id == targetId) found = true;
+        else temp << list[i].id << "\n" << list[i].name << "\n" << list[i].age << "\n" << list[i].phone << "\n";
     }
     temp.close(); remove("patients.txt"); rename("temp.txt", "patients.txt");
     return found;
@@ -78,9 +77,8 @@ bool deleteDoctor(string targetId) {
     ofstream temp("temp.txt");
     bool found = false;
     for (int i = 0; i < count; i++) {
-        Doctor *d = &list[i];
-        if (d->id == targetId) found = true;
-        else temp << d->id << "\n" << d->name << "\n" << d->specialty << "\n";
+        if (list[i].id == targetId) found = true;
+        else temp << list[i].id << "\n" << list[i].name << "\n" << list[i].specialty << "\n";
     }
     temp.close(); remove("doctors.txt"); rename("temp.txt", "doctors.txt");
     return found;
@@ -104,29 +102,21 @@ void saveAppointment(Appointment *a) {
          << a->doctor << "\n" << a->date << "\n" << a->time << "\n";
 }
 
-bool appointmentExists(string id) {
-    Appointment list[MAX]; int count = 0;
-    loadAppointments(list, &count);
-    for (int i = 0; i < count; i++) if (list[i].id == id) return true;
-    return false;
-}
-
 bool deleteAppointment(string targetId) {
     Appointment list[MAX]; int count = 0;
     loadAppointments(list, &count);
     ofstream temp("temp.txt");
     bool found = false;
     for (int i = 0; i < count; i++) {
-        Appointment *a = &list[i];
-        if (a->id == targetId) found = true;
-        else temp << a->id << "\n" << a->patientId << "\n" << a->patientName << "\n"
-                  << a->doctor << "\n" << a->date << "\n" << a->time << "\n";
+        if (list[i].id == targetId) found = true;
+        else temp << list[i].id << "\n" << list[i].patientId << "\n" << list[i].patientName << "\n"
+                  << list[i].doctor << "\n" << list[i].date << "\n" << list[i].time << "\n";
     }
     temp.close(); remove("appointments.txt"); rename("temp.txt", "appointments.txt");
     return found;
 }
 
-// ==================== 3. SIMPLE QT 6 GUI (NO CUSTOM CLASSES) ====================
+// ==================== 3. SIMPLE QT 6 GUI ====================
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     app.setStyle("Fusion"); // Dark-mode safe: typed text stays clearly visible
@@ -137,82 +127,132 @@ int main(int argc, char *argv[]) {
 
     QWidget window;
     window.setWindowTitle("IST Hospital System");
-    window.resize(860, 560);
+    window.resize(980, 640);
     window.setStyleSheet(
-        "QWidget { background: #F0FDFA; color: #0F172A; font-size: 13px; }"
+        "QWidget { background: #F0FDFA; color: #07122c; font-size: 13px; }"
+        "QGroupBox { background: #FFFFFF; border: 1px solid #99F6E4; border-radius: 8px; margin-top: 10px; padding: 10px; font-weight: bold; color: #0F766E; }"
+        "QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 6px; }"
         "QLineEdit, QComboBox { background: #FFFFFF; color: #0F172A; border: 1px solid #5EEAD4; border-radius: 5px; padding: 6px; }"
         "QComboBox QAbstractItemView { background: #FFFFFF; color: #0F172A; }"
-        "QPushButton { background: #0F766E; color: #FFFFFF; border-radius: 5px; padding: 8px 14px; font-weight: bold; }"
+        "QPushButton { background: #0F766E; color: #FFFFFF; border-radius: 5px; padding: 7px 14px; font-weight: bold; }"
         "QPushButton:hover { background: #115E59; }"
         "QPushButton#del { background: #DC2626; }"
-        "QTableWidget { background: #FFFFFF; color: #0F172A; border: 1px solid #99F6E4; }"
+        "QPushButton#light { background: #FFFFFF; color: #0F766E; border: 1px solid #0F766E; }"
+        "QTableWidget { background: #FFFFFF; color: #0F172A; border: 1px solid #99F6E4; selection-background-color: #CCFBF1; selection-color: #0F172A; }"
         "QHeaderView::section { background: #0F766E; color: #FFFFFF; padding: 6px; font-weight: bold; }"
-        "QTabBar::tab { background: #CCFBF1; color: #0F172A; padding: 8px 18px; font-weight: bold; }"
-        "QTabBar::tab:selected { background: #0F766E; color: #FFFFFF; }"
     );
 
-    QVBoxLayout *mainLayout = new QVBoxLayout(&window);
-    QLabel *title = new QLabel("IST Hospital System");
-    title->setStyleSheet("font-size: 22px; font-weight: bold; color: #0F766E; padding: 4px;");
-    QTabWidget *tabs = new QTabWidget();
-    mainLayout->addWidget(title);
-    mainLayout->addWidget(tabs);
+    QStackedWidget *pages = new QStackedWidget(&window);
+    QVBoxLayout *root = new QVBoxLayout(&window);
+    root->addWidget(pages);
 
-    // ---------- TAB 1: PATIENTS ----------
-    QWidget *pTab = new QWidget();
-    QVBoxLayout *pLay = new QVBoxLayout(pTab);
-    QFormLayout *pForm = new QFormLayout();
+    // -------------------- PAGE 0: MAIN PAGE --------------------
+    QWidget *homePage = new QWidget();
+    QVBoxLayout *homeLay = new QVBoxLayout(homePage);
+    homeLay->setAlignment(Qt::AlignCenter);
+    homeLay->setSpacing(16);
+    QLabel *mainTitle = new QLabel("IST Hospital System");
+    mainTitle->setStyleSheet("font-size: 30px; font-weight: bold; color: #0F766E;");
+    mainTitle->setAlignment(Qt::AlignCenter);
+    QLabel *subTitle = new QLabel("Simple Patient, Doctor & Appointment Management");
+    subTitle->setStyleSheet("font-size: 15px; color: #475569;");
+    subTitle->setAlignment(Qt::AlignCenter);
+    QPushButton *goPatient = new QPushButton("Patient Page");
+    QPushButton *goDoctor  = new QPushButton("Doctor Page");
+    goPatient->setMinimumSize(280, 48); goDoctor->setMinimumSize(280, 48);
+    homeLay->addWidget(mainTitle); homeLay->addWidget(subTitle); homeLay->addSpacing(18);
+    homeLay->addWidget(goPatient, 0, Qt::AlignCenter); homeLay->addWidget(goDoctor, 0, Qt::AlignCenter);
+    pages->addWidget(homePage);
+
+    // -------------------- PAGE 1: PATIENT & QUICK APPOINTMENT PAGE --------------------
+    QWidget *patPage = new QWidget();
+    QVBoxLayout *patRoot = new QVBoxLayout(patPage);
+    QHBoxLayout *patTop = new QHBoxLayout();
+    QPushButton *back1 = new QPushButton("Back to Home"); back1->setObjectName("light");
+    QLabel *patHead = new QLabel("Patient & Appointment Page");
+    patHead->setStyleSheet("font-size: 20px; font-weight: bold; color: #0F766E;");
+    patTop->addWidget(back1); patTop->addSpacing(10); patTop->addWidget(patHead); patTop->addStretch();
+    patRoot->addLayout(patTop);
+
+    // Section 1: Add & View Patients
+    QGroupBox *pBox = new QGroupBox("1. Patients (Add patient, then click a row below to book appointment)");
+    QVBoxLayout *pLay = new QVBoxLayout(pBox);
+    QHBoxLayout *pRow = new QHBoxLayout();
     QLineEdit *pId = new QLineEdit(), *pName = new QLineEdit(), *pAge = new QLineEdit(), *pPhone = new QLineEdit();
-    pForm->addRow("Patient ID:", pId); pForm->addRow("Patient Name:", pName);
-    pForm->addRow("Age:", pAge);       pForm->addRow("Phone Number:", pPhone);
-    QHBoxLayout *pBtns = new QHBoxLayout();
-    QPushButton *pAdd = new QPushButton("Add Patient"), *pDel = new QPushButton("Delete Patient"), *pView = new QPushButton("View Patients");
+    pId->setPlaceholderText("Patient ID (P101)"); pName->setPlaceholderText("Patient Name");
+    pAge->setPlaceholderText("Age");              pPhone->setPlaceholderText("Phone");
+    QPushButton *pAdd = new QPushButton("Add Patient"), *pDel = new QPushButton("Delete Patient");
     pDel->setObjectName("del");
-    pBtns->addWidget(pAdd); pBtns->addWidget(pDel); pBtns->addWidget(pView); pBtns->addStretch();
+    pRow->addWidget(pId); pRow->addWidget(pName); pRow->addWidget(pAge); pRow->addWidget(pPhone);
+    pRow->addWidget(pAdd); pRow->addWidget(pDel);
     QTableWidget *pTable = new QTableWidget(0, 4);
-    pTable->setHorizontalHeaderLabels({"Patient ID", "Patient Name", "Age", "Phone Number"});
+    pTable->setHorizontalHeaderLabels({"Patient ID", "Patient Name", "Age", "Phone"});
     pTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     pTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    pLay->addLayout(pForm); pLay->addLayout(pBtns); pLay->addWidget(pTable);
-    tabs->addTab(pTab, "Patients");
+    pTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    pLay->addLayout(pRow); pLay->addWidget(pTable);
 
-    // ---------- TAB 2: DOCTORS ----------
-    QWidget *dTab = new QWidget();
-    QVBoxLayout *dLay = new QVBoxLayout(dTab);
-    QFormLayout *dForm = new QFormLayout();
-    QLineEdit *dId = new QLineEdit(), *dName = new QLineEdit(), *dSpec = new QLineEdit();
-    dForm->addRow("Doctor ID:", dId); dForm->addRow("Doctor Name:", dName); dForm->addRow("Specialization:", dSpec);
-    QHBoxLayout *dBtns = new QHBoxLayout();
-    QPushButton *dAdd = new QPushButton("Add Doctor"), *dDel = new QPushButton("Delete Doctor"), *dView = new QPushButton("View Doctors");
-    dDel->setObjectName("del");
-    dBtns->addWidget(dAdd); dBtns->addWidget(dDel); dBtns->addWidget(dView); dBtns->addStretch();
-    QTableWidget *dTable = new QTableWidget(0, 3);
-    dTable->setHorizontalHeaderLabels({"Doctor ID", "Doctor Name", "Specialization"});
-    dTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-    dTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    dLay->addLayout(dForm); dLay->addLayout(dBtns); dLay->addWidget(dTable);
-    tabs->addTab(dTab, "Doctors");
-
-    // ---------- TAB 3: APPOINTMENTS ----------
-    QWidget *aTab = new QWidget();
-    QVBoxLayout *aLay = new QVBoxLayout(aTab);
-    QFormLayout *aForm = new QFormLayout();
-    QLineEdit *aId = new QLineEdit(), *aPid = new QLineEdit(), *aPname = new QLineEdit(), *aDate = new QLineEdit(), *aTime = new QLineEdit();
+    // Section 2: Quick Book Appointment (just click patient above + pick doctor!)
+    QGroupBox *aBox = new QGroupBox("2. Quick Appointment (Select patient above -> Choose Doctor -> Click Book)");
+    QVBoxLayout *aLay = new QVBoxLayout(aBox);
+    QHBoxLayout *aRow = new QHBoxLayout();
+    QLabel *selPatient = new QLabel("Selected Patient: None");
+    selPatient->setStyleSheet("font-weight: bold; color: #0F766E; padding: 4px;");
     QComboBox *aDoc = new QComboBox(); aDoc->setEditable(true);
-    aForm->addRow("Appointment ID:", aId); aForm->addRow("Patient ID:", aPid); aForm->addRow("Patient Name:", aPname);
-    aForm->addRow("Doctor Name:", aDoc);   aForm->addRow("Date:", aDate);      aForm->addRow("Time:", aTime);
-    QHBoxLayout *aBtns = new QHBoxLayout();
-    QPushButton *aBook = new QPushButton("Book Appointment"), *aDel = new QPushButton("Delete Appointment"), *aView = new QPushButton("View Appointments");
+    QLineEdit *aDate = new QLineEdit("2026-12-30"), *aTime = new QLineEdit("10:30 AM");
+    QPushButton *aBook = new QPushButton("Book Appointment"), *aDel = new QPushButton("Delete Appt");
     aDel->setObjectName("del");
-    aBtns->addWidget(aBook); aBtns->addWidget(aDel); aBtns->addWidget(aView); aBtns->addStretch();
+    aRow->addWidget(selPatient); aRow->addWidget(aDoc, 2); aRow->addWidget(aDate, 1);
+    aRow->addWidget(aTime, 1); aRow->addWidget(aBook); aRow->addWidget(aDel);
     QTableWidget *aTable = new QTableWidget(0, 6);
     aTable->setHorizontalHeaderLabels({"Appt ID", "Patient ID", "Patient Name", "Doctor", "Date", "Time"});
     aTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     aTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    aLay->addLayout(aForm); aLay->addLayout(aBtns); aLay->addWidget(aTable);
-    tabs->addTab(aTab, "Appointments");
+    aTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    aLay->addLayout(aRow); aLay->addWidget(aTable);
 
-    // ---------- VIEW ACTIONS ----------
+    patRoot->addWidget(pBox, 5); patRoot->addWidget(aBox, 5);
+    pages->addWidget(patPage);
+
+    // -------------------- PAGE 2: DOCTOR PAGE (DOCTORS + SCHEDULE) --------------------
+    QWidget *docPage = new QWidget();
+    QVBoxLayout *docRoot = new QVBoxLayout(docPage);
+    QHBoxLayout *docTop = new QHBoxLayout();
+    QPushButton *back2 = new QPushButton("Back to Home"); back2->setObjectName("light");
+    QLabel *docHead = new QLabel("Doctor Page & Schedule");
+    docHead->setStyleSheet("font-size: 20px; font-weight: bold; color: #0F766E;");
+    docTop->addWidget(back2); docTop->addSpacing(10); docTop->addWidget(docHead); docTop->addStretch();
+    docRoot->addLayout(docTop);
+
+    QGroupBox *dBox = new QGroupBox("1. Doctors (Click a doctor row to view their appointments)");
+    QVBoxLayout *dLay = new QVBoxLayout(dBox);
+    QHBoxLayout *dRow = new QHBoxLayout();
+    QLineEdit *dId = new QLineEdit(), *dName = new QLineEdit(), *dSpec = new QLineEdit();
+    dId->setPlaceholderText("Doctor ID (D101)"); dName->setPlaceholderText("Doctor Name"); dSpec->setPlaceholderText("Specialization");
+    QPushButton *dAdd = new QPushButton("Add Doctor"), *dDel = new QPushButton("Delete Doctor");
+    dDel->setObjectName("del");
+    dRow->addWidget(dId); dRow->addWidget(dName); dRow->addWidget(dSpec); dRow->addWidget(dAdd); dRow->addWidget(dDel);
+    QTableWidget *dTable = new QTableWidget(0, 3);
+    dTable->setHorizontalHeaderLabels({"Doctor ID", "Doctor Name", "Specialization"});
+    dTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    dTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    dTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    dLay->addLayout(dRow); dLay->addWidget(dTable);
+
+    QGroupBox *daBox = new QGroupBox("2. Doctor's Appointments");
+    QVBoxLayout *daLay = new QVBoxLayout(daBox);
+    QTableWidget *dApptTable = new QTableWidget(0, 5);
+    dApptTable->setHorizontalHeaderLabels({"Appt ID", "Patient ID", "Patient Name", "Date", "Time"});
+    dApptTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    dApptTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    daLay->addWidget(dApptTable);
+
+    docRoot->addWidget(dBox, 5); docRoot->addWidget(daBox, 5);
+    pages->addWidget(docPage);
+
+    // -------------------- REFRESH FUNCTIONS --------------------
+    string pickedPatId = "", pickedPatName = "";
+
     auto viewPatients = [&]() {
         pTable->setRowCount(0);
         Patient list[MAX]; int count = 0; loadPatients(list, &count);
@@ -222,17 +262,6 @@ int main(int argc, char *argv[]) {
             pTable->setItem(i, 1, new QTableWidgetItem(QString::fromStdString(list[i].name)));
             pTable->setItem(i, 2, new QTableWidgetItem(QString::fromStdString(list[i].age)));
             pTable->setItem(i, 3, new QTableWidgetItem(QString::fromStdString(list[i].phone)));
-        }
-    };
-    auto viewDoctors = [&]() {
-        dTable->setRowCount(0); aDoc->clear();
-        Doctor list[MAX]; int count = 0; loadDoctors(list, &count);
-        for (int i = 0; i < count; i++) {
-            dTable->insertRow(i);
-            dTable->setItem(i, 0, new QTableWidgetItem(QString::fromStdString(list[i].id)));
-            dTable->setItem(i, 1, new QTableWidgetItem(QString::fromStdString(list[i].name)));
-            dTable->setItem(i, 2, new QTableWidgetItem(QString::fromStdString(list[i].specialty)));
-            aDoc->addItem(QString::fromStdString(list[i].name + " (" + list[i].specialty + ")"));
         }
     };
     auto viewAppointments = [&]() {
@@ -248,28 +277,88 @@ int main(int argc, char *argv[]) {
             aTable->setItem(i, 5, new QTableWidgetItem(QString::fromStdString(list[i].time)));
         }
     };
+    auto viewDoctorAppointments = [&](string filterDoctor) {
+        dApptTable->setRowCount(0);
+        Appointment list[MAX]; int count = 0; loadAppointments(list, &count);
+        for (int i = 0; i < count; i++) {
+            if (filterDoctor == "" || list[i].doctor.find(filterDoctor) != string::npos) {
+                int r = dApptTable->rowCount();
+                dApptTable->insertRow(r);
+                dApptTable->setItem(r, 0, new QTableWidgetItem(QString::fromStdString(list[i].id)));
+                dApptTable->setItem(r, 1, new QTableWidgetItem(QString::fromStdString(list[i].patientId)));
+                dApptTable->setItem(r, 2, new QTableWidgetItem(QString::fromStdString(list[i].patientName)));
+                dApptTable->setItem(r, 3, new QTableWidgetItem(QString::fromStdString(list[i].date)));
+                dApptTable->setItem(r, 4, new QTableWidgetItem(QString::fromStdString(list[i].time)));
+            }
+        }
+    };
+    auto viewDoctors = [&]() {
+        dTable->setRowCount(0); aDoc->clear();
+        Doctor list[MAX]; int count = 0; loadDoctors(list, &count);
+        for (int i = 0; i < count; i++) {
+            dTable->insertRow(i);
+            dTable->setItem(i, 0, new QTableWidgetItem(QString::fromStdString(list[i].id)));
+            dTable->setItem(i, 1, new QTableWidgetItem(QString::fromStdString(list[i].name)));
+            dTable->setItem(i, 2, new QTableWidgetItem(QString::fromStdString(list[i].specialty)));
+            aDoc->addItem(QString::fromStdString(list[i].name + " (" + list[i].specialty + ")"));
+        }
+        viewDoctorAppointments("");
+    };
 
-    // ---------- BUTTON CLICKS ----------
-    QObject::connect(pView, &QPushButton::clicked, viewPatients);
+    // -------------------- BUTTON CONNECTIONS --------------------
+    QObject::connect(goPatient, &QPushButton::clicked, [&]() { viewPatients(); viewDoctors(); viewAppointments(); pages->setCurrentIndex(1); });
+    QObject::connect(goDoctor,  &QPushButton::clicked, [&]() { viewDoctors(); pages->setCurrentIndex(2); });
+    QObject::connect(back1, &QPushButton::clicked, [&]() { pages->setCurrentIndex(0); });
+    QObject::connect(back2, &QPushButton::clicked, [&]() { pages->setCurrentIndex(0); });
+
+    // Click patient row -> automatically selects that patient for appointment!
+    QObject::connect(pTable, &QTableWidget::cellClicked, [&](int row, int) {
+        if (row >= 0 && pTable->item(row, 0)) {
+            pickedPatId = pTable->item(row, 0)->text().toStdString();
+            pickedPatName = pTable->item(row, 1)->text().toStdString();
+            selPatient->setText(QString::fromStdString("Selected: " + pickedPatId + " - " + pickedPatName));
+        }
+    });
+
     QObject::connect(pAdd, &QPushButton::clicked, [&]() {
         Patient p = {pId->text().trimmed().toStdString(), pName->text().trimmed().toStdString(),
                      pAge->text().trimmed().toStdString(), pPhone->text().trimmed().toStdString()};
         bool ok = false; int age = pAge->text().trimmed().toInt(&ok);
-        if (p.id == "" || p.name == "" || p.age == "" || p.phone == "") QMessageBox::warning(&window, "Error", "Fill all fields!");
+        if (p.id == "" || p.name == "" || p.age == "" || p.phone == "") QMessageBox::warning(&window, "Error", "Fill all patient fields!");
         else if (!ok || age < 1 || age > 120) QMessageBox::warning(&window, "Error", "Enter valid age (1-120)!");
         else if (patientExists(p.id)) QMessageBox::warning(&window, "Error", "Patient ID already exists!");
-        else { savePatient(&p); pId->clear(); pName->clear(); pAge->clear(); pPhone->clear(); viewPatients(); }
+        else {
+            savePatient(&p);
+            pickedPatId = p.id; pickedPatName = p.name;
+            selPatient->setText(QString::fromStdString("Selected: " + pickedPatId + " - " + pickedPatName));
+            pId->clear(); pName->clear(); pAge->clear(); pPhone->clear();
+            viewPatients();
+        }
     });
     QObject::connect(pDel, &QPushButton::clicked, [&]() {
         string id = pId->text().trimmed().toStdString();
         if (id == "" && pTable->currentRow() >= 0) id = pTable->item(pTable->currentRow(), 0)->text().toStdString();
         if (id != "" && deletePatient(id)) { pId->clear(); viewPatients(); }
-        else QMessageBox::warning(&window, "Error", "Patient ID not found!");
+        else QMessageBox::warning(&window, "Error", "Select a patient or enter Patient ID to delete!");
     });
-    QObject::connect(dView, &QPushButton::clicked, viewDoctors);
+
+    QObject::connect(aBook, &QPushButton::clicked, [&]() {
+        Appointment list[MAX]; int count = 0; loadAppointments(list, &count);
+        Appointment a = {"A" + to_string(101 + count), pickedPatId, pickedPatName,
+                         aDoc->currentText().trimmed().toStdString(),
+                         aDate->text().trimmed().toStdString(), aTime->text().trimmed().toStdString()};
+        if (a.patientId == "") QMessageBox::warning(&window, "Error", "First click a patient in the table above!");
+        else if (a.doctor == "" || a.date == "" || a.time == "") QMessageBox::warning(&window, "Error", "Select Doctor, Date, and Time!");
+        else { saveAppointment(&a); viewAppointments(); }
+    });
+    QObject::connect(aDel, &QPushButton::clicked, [&]() {
+        if (aTable->currentRow() >= 0 && deleteAppointment(aTable->item(aTable->currentRow(), 0)->text().toStdString())) viewAppointments();
+        else QMessageBox::warning(&window, "Error", "Click an appointment row to delete!");
+    });
+
     QObject::connect(dAdd, &QPushButton::clicked, [&]() {
         Doctor d = {dId->text().trimmed().toStdString(), dName->text().trimmed().toStdString(), dSpec->text().trimmed().toStdString()};
-        if (d.id == "" || d.name == "" || d.specialty == "") QMessageBox::warning(&window, "Error", "Fill all fields!");
+        if (d.id == "" || d.name == "" || d.specialty == "") QMessageBox::warning(&window, "Error", "Fill all doctor fields!");
         else if (doctorExists(d.id)) QMessageBox::warning(&window, "Error", "Doctor ID already exists!");
         else { saveDoctor(&d); dId->clear(); dName->clear(); dSpec->clear(); viewDoctors(); }
     });
@@ -277,24 +366,10 @@ int main(int argc, char *argv[]) {
         string id = dId->text().trimmed().toStdString();
         if (id == "" && dTable->currentRow() >= 0) id = dTable->item(dTable->currentRow(), 0)->text().toStdString();
         if (id != "" && deleteDoctor(id)) { dId->clear(); viewDoctors(); }
-        else QMessageBox::warning(&window, "Error", "Doctor ID not found!");
+        else QMessageBox::warning(&window, "Error", "Select a doctor or enter Doctor ID to delete!");
     });
-    QObject::connect(aView, &QPushButton::clicked, viewAppointments);
-    QObject::connect(aBook, &QPushButton::clicked, [&]() {
-        Appointment a = {aId->text().trimmed().toStdString(), aPid->text().trimmed().toStdString(),
-                         aPname->text().trimmed().toStdString(), aDoc->currentText().trimmed().toStdString(),
-                         aDate->text().trimmed().toStdString(), aTime->text().trimmed().toStdString()};
-        if (a.id == "" || a.patientId == "" || a.patientName == "" || a.doctor == "" || a.date == "" || a.time == "")
-            QMessageBox::warning(&window, "Error", "Fill all fields!");
-        else if (appointmentExists(a.id)) QMessageBox::warning(&window, "Error", "Appointment ID already exists!");
-        else if (!patientExists(a.patientId)) QMessageBox::warning(&window, "Error", "Patient ID not found! Add patient first.");
-        else { saveAppointment(&a); aId->clear(); aPid->clear(); aPname->clear(); aDate->clear(); aTime->clear(); viewAppointments(); }
-    });
-    QObject::connect(aDel, &QPushButton::clicked, [&]() {
-        string id = aId->text().trimmed().toStdString();
-        if (id == "" && aTable->currentRow() >= 0) id = aTable->item(aTable->currentRow(), 0)->text().toStdString();
-        if (id != "" && deleteAppointment(id)) { aId->clear(); viewAppointments(); }
-        else QMessageBox::warning(&window, "Error", "Appointment ID not found!");
+    QObject::connect(dTable, &QTableWidget::cellClicked, [&](int row, int) {
+        if (row >= 0 && dTable->item(row, 1)) viewDoctorAppointments(dTable->item(row, 1)->text().toStdString());
     });
 
     viewPatients(); viewDoctors(); viewAppointments();
