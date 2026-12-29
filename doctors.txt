@@ -1,0 +1,12 @@
+D101
+Dr. Sara Ahmed
+Cardiologist
+D102
+Dr. Bilal Khan
+General Physician
+D103
+Dr. Hina Tariq
+Pediatrician
+D105
+Ahmad
+heart surgen
