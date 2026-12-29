@@ -1,1 +1,10 @@
 build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+Makefile
+cmake_install.cmake
+temp.txt
+*.user
+*.o
+.DS_Store
