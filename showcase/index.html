@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IST Hospital Final Semester Project (First Semester) — Waqas Ul Hassan</title>
+  <meta name="description" content="IST Hospital System — First Semester Programming Fundamentals Lab Final Project built with C++17 and Qt 6 Widgets by Waqas Ul Hassan (Roll No: 260201086)." />
+  <style>
+    :root {
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --teal-light: #14b8a6;
+      --mint-bg: #f0fdfa;
+      --mint-soft: #ccfbf1;
+      --mint-border: #99f6e4;
+      --slate: #0f172a;
+      --slate-mid: #334155;
+      --muted: #64748b;
+      --surface: #ffffff;
+      --danger: #dc2626;
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--mint-bg);
+      color: var(--slate);
+      line-height: 1.65;
+    }
+
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "DejaVu Sans Mono", monospace;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 0.12rem 0.4rem;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+
+    .container {
+      width: min(1140px, 92%);
+      margin: 0 auto;
+    }
+
+    /* NAV */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(153, 246, 228, 0.2);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 0;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--teal-light);
+      box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.25);
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+    .nav-links a {
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: #fff; text-decoration: none; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 60%, #0f766e 100%);
+      color: #fff;
+      padding: 4.5rem 0 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 82% 20%, rgba(94, 234, 212, 0.18), transparent 45%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .pill {
+      display: inline-block;
+      background: rgba(94, 234, 212, 0.16);
+      border: 1px solid rgba(94, 234, 212, 0.4);
+      color: #99f6e4;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+      letter-spacing: 0.02em;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+      font-weight: 800;
+    }
+    .hero p.lead {
+      font-size: 1.08rem;
+      color: #e2e8f0;
+      margin-bottom: 1.75rem;
+      max-width: 60ch;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.72rem 1.35rem;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary {
+      background: #14b8a6;
+      color: #0f172a;
+    }
+    .btn-primary:hover { background: #2dd4bf; }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .author-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(153, 246, 228, 0.3);
+      border-radius: var(--radius);
+      padding: 1.6rem;
+      backdrop-filter: blur(8px);
+    }
+    .author-card h3 {
+      color: #99f6e4;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1rem;
+    }
+    .author-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      gap: 1rem;
+      font-size: 0.95rem;
+    }
+    .author-row:last-child { border-bottom: none; }
+    .author-row span:first-child { color: #cbd5e1; }
+    .author-row strong, .author-row a { color: #fff; text-align: right; }
+
+    /* STATS */
+    .stats {
+      margin-top: -1.8rem;
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--mint-border);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--teal);
+      line-height: 1.2;
+    }
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 0.25rem;
+    }
+
+    /* SECTIONS */
+    section { padding: 3.6rem 0; }
+    .sec-head {
+      margin-bottom: 2rem;
+    }
+    .sec-head .tag {
+      color: var(--teal);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .sec-head h2 {
+      font-size: 1.85rem;
+      margin-top: 0.25rem;
+      color: var(--slate);
+    }
+    .sec-head p {
+      color: var(--muted);
+      margin-top: 0.45rem;
+      max-width: 72ch;
+    }
+
+    /* GRID & CARDS */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--mint-border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      color: var(--teal);
+      font-size: 1.08rem;
+      margin-bottom: 0.55rem;
+    }
+    .card p, .card li {
+      color: var(--slate-mid);
+      font-size: 0.94rem;
+    }
+    .card ul { padding-left: 1.15rem; }
+    .card li { margin-bottom: 0.35rem; }
+
+    /* GALLERY */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.4rem;
+    }
+    .shot {
+      background: var(--surface);
+      border: 1px solid var(--mint-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: zoom-in;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .shot:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.12);
+    }
+    .shot.wide { grid-column: span 2; }
+    .shot img {
+      width: 100%;
+      display: block;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .shot-cap {
+      padding: 1rem 1.2rem;
+    }
+    .shot-cap h4 {
+      color: var(--teal-dark);
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+    }
+    .shot-cap p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* TABLE */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--mint-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th {
+      background: var(--teal);
+      color: #fff;
+      text-align: left;
+      padding: 0.78rem 1rem;
+      font-weight: 700;
+    }
+    td {
+      padding: 0.72rem 1rem;
+      border-top: 1px solid #e2e8f0;
+      color: var(--slate-mid);
+    }
+    tr:hover td { background: var(--mint-bg); }
+
+    /* CODE */
+    pre {
+      background: var(--slate);
+      color: #e2e8f0;
+      padding: 1.1rem 1.25rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      border: 1px solid rgba(153, 246, 228, 0.2);
+    }
+
+    /* LIGHTBOX */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 88vh;
+      border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .lightbox-caption {
+      position: fixed;
+      bottom: 1.2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--slate);
+      color: #cbd5e1;
+      padding: 2.4rem 0;
+      margin-top: 2rem;
+      border-top: 2px solid var(--teal);
+      text-align: center;
+      font-size: 0.92rem;
+    }
+    footer strong { color: #fff; }
+    footer a { color: #5eead4; }
+
+    @media (max-width: 860px) {
+      .hero-inner, .grid-3, .grid-2, .gallery { grid-template-columns: 1fr; }
+      .shot.wide { grid-column: auto; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>IST Hospital System</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#sample-data">Sample Data</a>
+        <a href="#build">Build &amp; Run</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-inner">
+      <div>
+        <span class="pill">Institute of Space Technology • PF Lab Final Project</span>
+        <h1>IST Hospital Final Semester Project (First Semester)</h1>
+        <p class="lead">
+          A lightweight, dark-mode-safe <strong>C++17 &amp; Qt 6 Widgets</strong> desktop application for managing patients, doctors, quick appointment bookings, and filtered doctor schedules with structured flat-file persistence.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/waqas-ul-hassan/IST-Hospital-System" target="_blank" rel="noopener">View on GitHub</a>
+          <a class="btn btn-outline" href="#screenshots">Explore Screenshots</a>
+        </div>
+      </div>
+
+      <aside class="author-card">
+        <h3>Created by Waqas</h3>
+        <div class="author-row">
+          <span>Student Name</span>
+          <strong>Waqas Ul Hassan (وقاص الحسن)</strong>
+        </div>
+        <div class="author-row">
+          <span>Roll Number</span>
+          <strong>260201086</strong>
+        </div>
+        <div class="author-row">
+          <span>GitHub ID</span>
+          <a href="https://github.com/waqas-ul-hassan" target="_blank" rel="noopener">@waqas-ul-hassan</a>
+        </div>
+        <div class="author-row">
+          <span>Stack</span>
+          <strong>C++17 • Qt 6 • CMake</strong>
+        </div>
+        <div class="author-row">
+          <span>Storage</span>
+          <strong>Flat-File (.txt)</strong>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="container stats">
+    <div class="stat-card">
+      <div class="stat-num">3 Pages</div>
+      <div class="stat-label">Stacked Qt 6 GUI</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">11 Functions</div>
+      <div class="stat-label">File I/O CRUD Helpers</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">3 Structs</div>
+      <div class="stat-label">Patient, Doctor, Appt</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">378 Lines</div>
+      <div class="stat-label">Clean Single-File C++17</div>
+    </div>
+  </div>
+
+  <section id="overview">
+    <div class="container">
+      <div class="sec-head">
+        <span class="tag">Report Summary</span>
+        <h2>Objective, Problem &amp; Scope</h2>
+        <p>Built according to the 16-section Programming Fundamentals Lab Semester Project Report template.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Objective</h3>
+          <p>Automate hospital reception records for patients, doctors, and appointments using core PF concepts—structs, fixed arrays, pointers, loops, conditionals, and persistent <code>fstream</code> storage—inside a clean Qt 6 desktop GUI.</p>
+        </div>
+        <div class="card">
+          <h3>Problem Solved</h3>
+          <p>Eliminates slow, error-prone manual registers by preventing duplicate IDs, enforcing valid ages (<code>1–120</code>), enabling one-click appointment booking, and filtering each doctor's appointments instantly.</p>
+        </div>
+        <div class="card">
+          <h3>Key Highlights</h3>
+          <ul>
+            <li>Fusion style for dark-mode safety</li>
+            <li>Auto-creates <code>.txt</code> files at launch</li>
+            <li>Safe deletion via <code>temp.txt</code> rewrite</li>
+            <li>Dynamic doctor dropdown sync</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshots">
+    <div class="container">
+      <div class="sec-head">
+        <span class="tag">Real Qt 6 Captures</span>
+        <h2>Application Screenshots</h2>
+        <p>Click any screenshot to inspect it full-size.</p>
+      </div>
+      <div class="gallery">
+        <figure class="shot" data-caption="Home Page — Main Navigation Menu (Patient Page & Doctor Page)">
+          <img src="screenshots/01_home_page.png" alt="IST Hospital System Home Page" loading="lazy" />
+          <figcaption class="shot-cap">
+            <h4>1. Home Page</h4>
+            <p>Clean entry screen with teal Qt Fusion styling providing direct access to Patient and Doctor modules.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="shot" data-caption="Patient & Appointment Page — Selected patient P101, form entry, and booked appointments">
+          <img src="screenshots/02_patient_appointments.png" alt="Patient and Appointment Page" loading="lazy" />
+          <figcaption class="shot-cap">
+            <h4>2. Patient &amp; Quick Appointment Page</h4>
+            <p>Add/delete patients, click a row to auto-select them (<code>P101 - Ali Khan</code>), pick a doctor, and book appointments.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="shot" data-caption="Doctor Page — All doctors and full unfiltered appointment schedule">
+          <img src="screenshots/03_doctor_all_schedule.png" alt="Doctor Page All Appointments" loading="lazy" />
+          <figcaption class="shot-cap">
+            <h4>3. Doctor Page (Full Schedule)</h4>
+            <p>Manage registered doctors and inspect all scheduled hospital appointments in one view.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="shot" data-caption="Doctor Page — Filtered schedule showing only Dr. Sara Ahmed's appointments">
+          <img src="screenshots/04_doctor_filtered_schedule.png" alt="Doctor Page Filtered Schedule" loading="lazy" />
+          <figcaption class="shot-cap">
+            <h4>4. Doctor Page (Filtered Schedule)</h4>
+            <p>Clicking <strong>Dr. Sara Ahmed</strong> filters the lower table to show only her appointments (<code>A101</code> and <code>A103</code>).</p>
+          </figcaption>
+        </figure>
+
+        <figure class="shot wide" data-caption="Flat-File Storage Preview — patients.txt, doctors.txt, and appointments.txt">
+          <img src="screenshots/05_data_files_preview.png" alt="Flat-File Storage Preview" loading="lazy" />
+          <figcaption class="shot-cap">
+            <h4>5. Flat-File Persistence Layer (<code>.txt</code> Files)</h4>
+            <p>Structured newline-delimited files read and written via C++ <code>fstream</code>: 4 lines per patient, 3 lines per doctor, and 6 lines per appointment.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <div class="container">
+      <div class="sec-head">
+        <span class="tag">System Design</span>
+        <h2>Data Structures &amp; PF Concepts</h2>
+        <p>Modular procedural C++ persistence paired with event-driven Qt 6 lambdas.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Struct Definitions (<code>MAX = 100</code>)</h3>
+<pre>const int MAX = 100;
+
+struct Patient     { string id, name, age, phone; };
+struct Doctor      { string id, name, specialty; };
+struct Appointment { string id, patientId, patientName,
+                            doctor, date, time; };</pre>
+        </div>
+        <div class="card">
+          <h3>Core Programming Concepts Used</h3>
+          <ul>
+            <li><strong>Structs &amp; Arrays:</strong> In-memory storage of up to 100 records per file.</li>
+            <li><strong>Pointers:</strong> <code>load*(list, &amp;count)</code> and <code>save*(&amp;record)</code> using arrow syntax (<code>p-&gt;id</code>).</li>
+            <li><strong>Loops &amp; Conditions:</strong> EOF reading, duplicate ID checks, age range validation, and schedule filtering.</li>
+            <li><strong>Temp-File Deletion:</strong> Rewrites records to <code>temp.txt</code>, removes original, then renames atomically.</li>
+            <li><strong>Qt 6 Signals &amp; Slots:</strong> Row-click selection and live table refreshes.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sample-data">
+    <div class="container">
+      <div class="sec-head">
+        <span class="tag">Sample Input &amp; Output</span>
+        <h2>Verified Sample Records</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Appt ID</th>
+              <th>Patient ID</th>
+              <th>Patient Name</th>
+              <th>Doctor (Specialization)</th>
+              <th>Date</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>A101</code></td><td><code>P101</code></td><td>Ali Khan</td><td>Dr. Sara Ahmed (Cardiologist)</td><td>2026-12-30</td><td>10:30 AM</td></tr>
+            <tr><td><code>A102</code></td><td><code>P102</code></td><td>Ayesha Noor</td><td>Dr. Hina Tariq (Pediatrician)</td><td>2026-12-30</td><td>11:15 AM</td></tr>
+            <tr><td><code>A103</code></td><td><code>P103</code></td><td>Hassan Raza</td><td>Dr. Sara Ahmed (Cardiologist)</td><td>2026-12-31</td><td>09:45 AM</td></tr>
+            <tr><td><code>A104</code></td><td><code>P104</code></td><td>Zainab Malik</td><td>Dr. Bilal Khan (General Physician)</td><td>2026-12-31</td><td>02:00 PM</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="build">
+    <div class="container">
+      <div class="sec-head">
+        <span class="tag">Run Locally</span>
+        <h2>Build &amp; Run Instructions</h2>
+      </div>
+      <div class="card">
+<pre>git clone https://github.com/waqas-ul-hassan/IST-Hospital-System.git
+cd IST-Hospital-System
+cmake -S . -B build
+cmake --build build -j
+./build/ISTHospitalSystem</pre>
+        <p style="margin-top:0.85rem;">Run the binary from the repository root so it reads and writes <code>patients.txt</code>, <code>doctors.txt</code>, and <code>appointments.txt</code> directly in the project directory. Full 16-section documentation is available in <a href="https://github.com/waqas-ul-hassan/IST-Hospital-System/blob/main/README.md" target="_blank" rel="noopener">README.md on GitHub</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p><strong>Created by Waqas</strong> &nbsp;•&nbsp; Waqas Ul Hassan (وقاص الحسن) &nbsp;•&nbsp; Roll No: <strong>260201086</strong></p>
+      <p style="margin-top:0.35rem;">GitHub: <a href="https://github.com/waqas-ul-hassan" target="_blank" rel="noopener">github.com/waqas-ul-hassan</a> &nbsp;•&nbsp; <a href="https://github.com/waqas-ul-hassan/IST-Hospital-System" target="_blank" rel="noopener">Repository Source</a></p>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <img id="lightboxImg" src="" alt="" />
+    <div class="lightbox-caption" id="lightboxCap"></div>
+  </div>
+
+  <script>
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightboxImg");
+    const lbCap = document.getElementById("lightboxCap");
+    document.querySelectorAll(".shot").forEach(fig => {
+      fig.addEventListener("click", () => {
+        const img = fig.querySelector("img");
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lbCap.textContent = fig.dataset.caption || img.alt;
+        lb.classList.add("open");
+      });
+    });
+    lb.addEventListener("click", () => lb.classList.remove("open"));
+    document.addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("open"); });
+  </script>
+</body>
+</html>
