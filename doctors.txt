@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 D101
 Dr. Sara Ahmed
 Cardiologist
@@ -10,3 +11,13 @@ Pediatrician
 D105
 Ahmad
 heart surgen
+=======
+1001,Dr. Samy Abdullah,ENT
+1002,Dr. Nagwa Alaa,ENT
+1003,Dr. Waqas ul hassan,ENT
+1004,Dr. Nelly Maged,Dermatology
+1005,Dr. Natallie Mina,Dermatology
+1006,Dr. Louay Salah,Dermatology
+1007,Dr. Sherif Mahmoud,Cardiology
+1008,Dr. Hossam Yasser,Cardiology
+>>>>>>> 7c2d8f74f4a3d3f3b219c11560dc69866f82978a

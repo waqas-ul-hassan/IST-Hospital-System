@@ -1,0 +1,162 @@
+# IST Hospital System 🏥
+
+A hospital management desktop application originally built in **C++17 and Qt 6 (Widgets)** (April–May 2026), adapted and extended for **IST Hospital System** (Institute of Space Technology) with `PKR` billing and updated staff data.
+
+---
+
+## Project Development Timeline
+
+This repository preserves its full Git commit history across both its original development phase and recent updates:
+
+| Period | Commits | Summary |
+|---|---|---|
+| **Apr 6 – Apr 7, 2026** | `6dc5b49` – `c9f1791` | Initial repository setup and module layout (`HospitalSystem`, `ClinicsAndDoctors`, `PatientRecords`, `AppointmentSystem`, `FinancialSystem`) by original author Zeyad Waled. |
+| **May 4, 2026** | `e785c78` – `a2d82cd` | Complete C++17 / Qt 6 Widgets desktop implementation, custom data structures, `.txt` file persistence, UI screenshots, MIT license, and `DOC/HMS Documentation.pdf`. |
+| **Dec 10, 2026 (11:34–12:26 PKT)** | `d54f938`, `175c64a` | Adapted for **IST Hospital System**: updated application title/branding, converted billing display currency from `EGP` to `PKR` (keeping numeric prices unchanged), updated doctor `1003` to `Dr. Waqas ul hassan`, and updated documentation. |
+| **Dec 10, 2026 (18:52 PKT)** | `59aae28` | Updated documentation indexes, `.gitignore`, license attribution, sample records (`patient.txt`, `mr.txt`), and module headers. |
+
+> **About GitHub timestamps:** GitHub's file browser shows the timestamp of the *last commit that touched each individual file or folder*. Files untouched since May 2026 (such as `AppointmentSystem/`, `ClinicsAndDoctors/`, `DOC/`, and `screenshots/`) display older ages, while files updated in December 2026 display recent timestamps.
+
+---
+
+## Features (5 Modules)
+
+The C++17 / Qt 6 desktop application implements five hospital management views:
+
+- **Dashboard** — Live KPI summary cards (Total Patients, Today's Appointments, Revenue in `PKR`, Doctors On Duty), quick-action shortcuts (`+ Book Appointment`, `New Bill`), and Today's Appointments table with status badges.
+- **Appointments** — Book appointments by patient name, doctor, date, and time; auto-populates the clinic from the selected doctor's specialization; checks doctor time-slot conflicts before booking; displays the selected doctor's daily schedule and full appointment list.
+- **Patients** — Searchable patient list, add/edit patient modal dialogs (with optional insurance selection), patient summary card, and chronological Medical Records Timeline linked to doctor IDs and clinics.
+- **Financial & Billing** — Fixed clinic consultation pricing (**ENT**: `500 PKR`, **Dermatology**: `600 PKR`, **Cardiology**: `1,000 PKR`), automatic insurance coverage calculation (**AXA**: `80%`, **Metlife**: `70%`, **Allianz**: `90%`), card validation (cardholder name, `8+` digit card number, `3+` digit CVV, cleared after processing), billing breakdown, recent billing table, and revenue KPI totals.
+- **Doctors Schedule** — 7-day weekly shift calendar (`Friday`–`Thursday`), Available Doctors panel, and dialogs to add a doctor to selected days or remove a doctor from a day's shift.
+
+---
+
+## Tech Stack
+
+- **Language:** C++17
+- **GUI Framework:** Qt 6 (`core`, `gui`, `widgets`)
+- **Build System:** `qmake` (`HospitalSystem/ISTHospitalSystem.pro`)
+- **Data Storage:** Plain structured text files (`doctors.txt`, `patient.txt`, `mr.txt`, `financial_records.txt`)
+
+---
+
+## Repository Structure
+
+```text
+IST-Hospital-System/
+│
+├── HospitalSystem/                  # Desktop app entry point, window shell & unified backend (Qt 6)
+│   ├── ISTHospitalSystem.pro        # qmake project file (TARGET = ISTHospitalSystem)
+│   ├── backend.h                    # Unified header used by all compiled Qt pages
+│   ├── main.cpp                     # Sets QApplication metadata ("IST Hospital System")
+│   ├── mainwindow.h / .cpp          # Sidebar navigation, styling, fallback data & page switching
+│   └── resources.qrc
+│
+├── AppointmentSystem/
+│   ├── appointmentspage.h / .cpp    # Appointment booking UI, conflict check & schedule tables
+│   └── Queue_backend.h              # Standalone module header from original development
+│
+├── ClinicsAndDoctors/
+│   ├── schedulepage.h / .cpp        # Weekly doctor schedule UI & shift management dialogs
+│   └── Doctors&Clinicsbackend.h     # Standalone module header from original development
+│
+├── FinancialSystem/
+│   ├── financialpage.h / .cpp       # PKR billing, insurance calculation & payment form UI
+│   └── Financebackend.h             # Standalone module header from original development
+│
+├── PatientRecords/
+│   ├── dashboardpage.h / .cpp       # KPI cards (including Revenue in PKR) & today's appointments
+│   ├── patientspage.h / .cpp        # Patient directory, search, modals & medical timeline UI
+│   └── Patientbackend.h             # Standalone module header from original development
+│
+├── DOC/
+│   ├── HMS Documentation.pdf        # Original project documentation PDF (May 2026)
+│   └── README.md
+├── screenshots/                     # Original UI screenshots (May 2026)
+│   └── README.md
+├── doctors.txt                      # Initial doctor list (includes 1003,Dr. Waqas ul hassan,ENT)
+├── patient.txt                      # Initial patient list
+├── mr.txt                           # Medical records data file
+├── LICENSE                          # MIT License
+└── README.md
+```
+
+---
+
+## How to Run (C++ / Qt 6)
+
+**Requirements:** Qt 6 (`qt6-base-dev` / Qt Widgets), `qmake6` (or Qt Creator), and a C++17 compiler (`g++` / MSVC).
+
+```bash
+git clone https://github.com/waqas-ul-hassan/IST-Hospital-System.git
+cd IST-Hospital-System
+```
+
+Because `HospitalSystem/ISTHospitalSystem.pro` references all `.cpp` and `.h` files relative to a single build directory, gather the active Qt sources into `build/` (ignored by `.gitignore`), build, and run from the repository root so the app reads `doctors.txt`, `patient.txt`, and `mr.txt`:
+
+```bash
+mkdir -p build
+cp HospitalSystem/* \
+   PatientRecords/dashboardpage.* PatientRecords/patientspage.* \
+   AppointmentSystem/appointmentspage.* \
+   FinancialSystem/financialpage.* \
+   ClinicsAndDoctors/schedulepage.* build/
+(cd build && qmake6 ISTHospitalSystem.pro && make -j"$(nproc)")
+./build/ISTHospitalSystem
+```
+
+*(In Qt Creator on Windows/Linux, you can also open `ISTHospitalSystem.pro` with the page `.h`/`.cpp` files and `backend.h` in the project build directory, or configure a shadow build and set the working directory to the repository root.)*
+
+---
+
+## Data File Formats
+
+`doctors.txt` — `ID,Name,Specialization`
+```csv
+1001,Dr. Samy Abdullah,ENT
+1003,Dr. Waqas ul hassan,ENT
+1007,Dr. Sherif Mahmoud,Cardiology
+```
+
+`patient.txt` — `ID,Name,Age,InsuranceProvider`
+```csv
+P-101,Basma,20,AXA
+P-102,Adam,19,AXA
+P-103,Mai,19,Allianz
+P-104,Zeyad waleed,21,Allianz
+P-105,Sara Khan,24,Metlife
+```
+
+`mr.txt` — `RecordID,PatientID,Date,Clinic,Diagnosis,DoctorID`
+```csv
+MR-001,P-101,2026-04-09,ENT,Ear Infection,1003
+```
+
+If these files are absent at startup, the desktop application loads built-in fallback sample doctors (`1001`–`1008`) and sample patients (`P-101`–`P-104`).
+
+---
+
+## Original UI Screenshots
+
+> *Note: The screenshots below capture the original April–May 2026 UI layout before the December 2026 IST Hospital System / PKR branding updates.*
+
+![Dashboard](screenshots/Dashboard.png)
+![Appointments](screenshots/appointments.png)
+![Patients](screenshots/patients.png)
+![Financial](screenshots/financial.png)
+![Schedule](screenshots/schedule.png)
+
+---
+
+## Credits & Attribution
+
+- **IST Adaptation (December 2026):** Adapted for **IST Hospital System** (Institute of Space Technology, Faculty of Software Engineering) with `PKR` billing and updated staff data.
+
+---
+
+## Notes & Limitations
+
+- The current codebase operates as a **single-user session** with direct access to all five views (no login screen or role-based access enforcement is implemented in code).
+- Appointment booking checks whether the selected doctor already has an appointment at the selected time slot; it does not block a patient from booking two different doctors at the same time.
+- Card numbers and CVV inputs are cleared immediately after payment processing and are never written to disk.
+- Edits save on write operations (`patient.txt`, `mr.txt`, `financial_records.txt`).
