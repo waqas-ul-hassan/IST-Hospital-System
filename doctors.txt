@@ -7,6 +7,6 @@ General Physician
 D103
 Dr. Hina Tariq
 Pediatrician
-D105
-Ahmad
-heart surgen
+D104
+Dr. Usman Farooq
+Orthopedic Surgeon
